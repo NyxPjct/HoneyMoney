@@ -1,9 +1,8 @@
-import type { PageDocument, PromotionKit } from "@honeymoney/agents";
+import type { PromotionKit } from "@honeymoney/agents";
 import { Badge, Card } from "@honeymoney/ui";
-import { pageTokens } from "@honeymoney/ui/page";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CopyButton } from "./copy-button";
 
 
@@ -33,8 +32,8 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
   );
 }
 
-export function PromotionKitView({ id, kit, theme, name }: { id: string; kit: PromotionKit; theme: PageDocument["theme"]; name: string }) {
-  const project = { name };
+/** The Promoter's kit. Carousel and ad images are rendered by /api/creatives in the page theme. */
+export function PromotionKitView({ id, kit }: { id: string; kit: PromotionKit }) {
   return (
     <div className="space-y-10">
       <div>
@@ -55,6 +54,15 @@ export function PromotionKitView({ id, kit, theme, name }: { id: string; kit: Pr
           </ul>
         </div>
       )}
+
+      <Section title="Imagem para post ou anúncio" intro="1080×1080, com a headline da sua página. Use no feed ou em um anúncio.">
+        <figure className="w-64 space-y-1.5">
+          <img src={`/api/creatives/${id}?kind=ad`} alt="Imagem quadrada com a headline" width={1080} height={1080} loading="lazy" className="aspect-square w-full rounded-xl bg-stone-100 shadow-sm" />
+          <a href={`/api/creatives/${id}?kind=ad`} download="anuncio-1080.png" className="inline-flex items-center gap-1 text-xs text-stone-600 hover:underline dark:text-stone-400">
+            <Download className="h-3 w-3" aria-hidden /> Baixar PNG
+          </a>
+        </figure>
+      </Section>
 
       <Section title="Bio do perfil">
         <Card className="flex items-start justify-between gap-3 p-4">
@@ -106,7 +114,7 @@ export function PromotionKitView({ id, kit, theme, name }: { id: string; kit: Pr
         })}
       </Section>
 
-      <Section title="Carrosséis prontos" intro="Cada slide em 1080×1350. Copie os textos ou use como base no Canva.">
+      <Section title="Carrosséis prontos" intro="Imagens 1080×1350 nas cores da sua página, prontas para postar. Baixe slide por slide e copie a legenda.">
         <div className="space-y-6">
           {kit.carousels.map((c, ci) => (
             <Card key={ci} className="space-y-3 p-4">
@@ -114,24 +122,18 @@ export function PromotionKitView({ id, kit, theme, name }: { id: string; kit: Pr
                 <p className="font-semibold">{c.title}</p>
                 <CopyButton text={c.caption} label="Copiar legenda" />
               </div>
-              <div className="flex snap-x gap-3 overflow-x-auto pb-2" style={pageTokens(theme) as CSSProperties}>
-                {c.slides.map((s, si) => (
-                  <div
-                    key={si}
-                    className="flex aspect-[4/5] w-52 shrink-0 snap-start flex-col justify-between rounded-xl p-4 text-[var(--hm-on-accent)] [background:var(--hm-band)]"
-                  >
-                    <span className="text-xs opacity-80">
-                      {si + 1}/{c.slides.length}
-                    </span>
-                    <div>
-                      <p className="font-[family-name:var(--hm-display)] text-lg leading-tight [font-weight:var(--hm-display-weight)]">
-                        {s.heading}
-                      </p>
-                      {s.body && <p className="mt-2 text-xs opacity-90">{s.body}</p>}
-                    </div>
-                    <span className="text-[10px] opacity-70">{project.name}</span>
-                  </div>
-                ))}
+              <div className="flex snap-x gap-3 overflow-x-auto pb-2">
+                {c.slides.map((_, si) => {
+                  const src = `/api/creatives/${id}?kind=slide&c=${ci}&s=${si}`;
+                  return (
+                    <figure key={si} className="w-52 shrink-0 snap-start space-y-1.5">
+                      <img src={src} alt={`Slide ${si + 1}: ${c.slides[si]!.heading}`} width={1080} height={1350} loading="lazy" className="aspect-[4/5] w-full rounded-xl bg-stone-100 object-cover shadow-sm" />
+                      <a href={src} download={`carrossel-${ci + 1}-slide-${si + 1}.png`} className="inline-flex items-center gap-1 text-xs text-stone-600 hover:underline dark:text-stone-400">
+                        <Download className="h-3 w-3" aria-hidden /> Baixar PNG
+                      </a>
+                    </figure>
+                  );
+                })}
               </div>
               <details className="text-sm">
                 <summary className="cursor-pointer text-stone-500">Legenda</summary>

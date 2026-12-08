@@ -52,6 +52,8 @@ const config: NextConfig = {
   // Lint runs once for the whole monorepo (pnpm lint), not per app build.
   eslint: { ignoreDuringBuilds: true },
   transpilePackages: ["@honeymoney/agents", "@honeymoney/db", "@honeymoney/ui", "@honeymoney/worker"],
+  // Fonts read from disk by the image routes (carousel slides and ads).
+  outputFileTracingIncludes: { "/api/creatives/**": ["./src/app/api/creatives/fonts/*.woff"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
