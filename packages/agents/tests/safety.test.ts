@@ -38,9 +38,9 @@ describe("claim rules", () => {
   });
 
   it("detects prohibited topics", () => {
-    expect(detectProhibitedTopic("curso de day trade para iniciantes")).toBe("trading");
-    expect(detectProhibitedTopic("estratégia para opções binárias")).toBe("binary options");
-    expect(detectProhibitedTopic("método para apostas esportivas")).toBe("betting / gambling");
+    expect(detectProhibitedTopic("curso de day trade para iniciantes")).toBe("trading/day trade");
+    expect(detectProhibitedTopic("estratégia para opções binárias")).toBe("opções binárias");
+    expect(detectProhibitedTopic("método para apostas esportivas")).toBe("apostas");
     expect(detectProhibitedTopic("planilha de orçamento familiar")).toBeNull();
   });
 

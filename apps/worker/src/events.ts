@@ -14,4 +14,10 @@ export type Events = {
   "page/review.requested": {
     data: { projectId: string; userId: string };
   };
+  "product/write.requested": {
+    data: { projectId: string; userId: string };
+  };
+  "promotion/requested": {
+    data: { projectId: string; userId: string };
+  };
 };

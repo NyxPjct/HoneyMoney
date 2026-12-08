@@ -9,7 +9,7 @@ import {
 } from "@honeymoney/agents";
 import { Alert, Badge, Button, buttonVariants, Card, Textarea } from "@honeymoney/ui";
 import { AGENT_META, deriveOfficeStates, OfficeScene, STATE_LABELS } from "@honeymoney/ui/office";
-import { ArrowLeft, ExternalLink, FileDown, Pencil, RefreshCw, Square, Trash2, X } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink, FileDown, Megaphone, Pencil, RefreshCw, Square, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -24,7 +24,7 @@ import { useProjectRealtime } from "@/lib/use-project-realtime";
 type Data = RouterOutputs["projects"]["get"];
 type Run = Data["runs"][number];
 
-const EDITABLE: AgentName[] = ["researcher", "strategist", "copywriter"];
+const EDITABLE: AgentName[] = ["researcher", "strategist", "copywriter", "producer", "promoter"];
 
 function latestByAgent(runs: Run[]): Partial<Record<AgentName, Run>> {
   const out: Partial<Record<AgentName, Run>> = {};
@@ -40,7 +40,10 @@ export function ProjectOffice({ id }: { id: string }) {
   const query = trpc.projects.get.useQuery(
     { id },
     // Realtime is the main channel; polling is the fallback while agents work.
-    { refetchInterval: (q) => (q.state.data?.project.status === "generating" ? 4000 : false) },
+    {
+      refetchInterval: (q) =>
+        q.state.data?.project.status === "generating" || q.state.data?.runs.some((r) => r.status === "running") ? 4000 : false,
+    },
   );
   useProjectRealtime(id, () => void utils.projects.get.invalidate({ id }));
   const [selected, setSelected] = useState<AgentName | null>(null);
@@ -212,6 +215,8 @@ function ProjectPanel({ data, onSelect }: { data: Data; onSelect: (a: AgentName)
         </Card>
       )}
 
+      {latest.strategist?.status === "succeeded" && <OnDemandCard data={data} latest={latest} />}
+
       {report.success && (
         <Card className="space-y-2 p-5">
           <h2 className="font-semibold">Revisão da Sentinela</h2>
@@ -365,6 +370,78 @@ function AgentPanel({ data, agent, stateLabel, onClose }: { data: Data; agent: A
           </>
         )}
       </div>
+    </Card>
+  );
+}
+
+/** Producer and Promoter: they run on demand once the offer exists. */
+function OnDemandCard({ data, latest }: { data: Data; latest: Partial<Record<AgentName, Run>> }) {
+  const invalidate = useInvalidate(data.project.id);
+  const write = trpc.projects.writeProduct.useMutation({ onSuccess: invalidate });
+  const promote = trpc.projects.promote.useMutation({ onSuccess: invalidate });
+  const busy = data.project.status === "generating";
+  const producer = latest.producer;
+  const promoter = latest.promoter;
+  const progress = (() => {
+    const out = producer?.output as { chapters?: unknown[]; totalChapters?: number } | null | undefined;
+    return out?.totalChapters ? `${out.chapters?.length ?? 0} de ${out.totalChapters} capítulos` : null;
+  })();
+  const error = write.error ?? promote.error;
+
+  return (
+    <Card className="space-y-4 p-5">
+      <div className="space-y-2">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <BookOpen className="h-4 w-4" aria-hidden /> Produto
+        </h2>
+        <p className="text-sm text-stone-600 dark:text-stone-400">
+          A Produtora escreve o material completo (capítulos, passos práticos e tabelas) e gera um PDF profissional.
+        </p>
+        {producer?.status === "running" && <Badge tone="amber">Escrevendo{progress ? `: ${progress}` : "…"}</Badge>}
+        {producer?.status === "failed" && <Alert tone="error">A Produtora parou: {producer.error ?? "erro desconhecido"}</Alert>}
+        <div className="flex flex-wrap gap-2">
+          {producer?.status === "succeeded" && (
+            <Link href={`/app/projects/${data.project.id}/produto`} className={buttonVariants({ size: "sm" })}>
+              <FileDown aria-hidden /> Ver e baixar o produto
+            </Link>
+          )}
+          <Button
+            size="sm"
+            variant={producer?.status === "succeeded" ? "outline" : "default"}
+            disabled={busy || producer?.status === "running" || write.isPending}
+            onClick={() => write.mutate({ id: data.project.id })}
+          >
+            {producer ? "Escrever de novo" : "Escrever o produto"}
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <Megaphone className="h-4 w-4" aria-hidden /> Divulgação
+        </h2>
+        <p className="text-sm text-stone-600 dark:text-stone-400">
+          A Divulgadora monta 30 dias de conteúdo, carrosséis prontos e respostas para objeções no direct e no WhatsApp.
+        </p>
+        {promoter?.status === "running" && <Badge tone="amber">Planejando…</Badge>}
+        {promoter?.status === "failed" && <Alert tone="error">A Divulgadora parou: {promoter.error ?? "erro desconhecido"}</Alert>}
+        <div className="flex flex-wrap gap-2">
+          {promoter?.status === "succeeded" && (
+            <Link href={`/app/projects/${data.project.id}/divulgacao`} className={buttonVariants({ size: "sm" })}>
+              <Megaphone aria-hidden /> Abrir kit de divulgação
+            </Link>
+          )}
+          <Button
+            size="sm"
+            variant={promoter?.status === "succeeded" ? "outline" : "default"}
+            disabled={busy || promoter?.status === "running" || promote.isPending}
+            onClick={() => promote.mutate({ id: data.project.id })}
+          >
+            {promoter ? "Planejar de novo" : "Criar plano de divulgação"}
+          </Button>
+        </div>
+      </div>
+      {error && <Alert tone="error">{error.message}</Alert>}
     </Card>
   );
 }

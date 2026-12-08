@@ -6,7 +6,10 @@ import { ENUM_OPTIONS, fieldLabel } from "@/lib/labels";
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
-const LONG_KEYS = new Set(["text", "body", "problem", "solution", "hook", "audienceProfile", "answer", "description", "primaryText", "guaranteeText", "rationale", "formatRationale"]);
+const LONG_KEYS = new Set([
+  "text", "body", "problem", "solution", "hook", "audienceProfile", "answer", "description", "primaryText", "guaranteeText",
+  "rationale", "formatRationale", "welcome", "conclusion", "authorStory", "strategy", "caption", "reply", "message", "summary",
+]);
 const READONLY_KEYS = new Set(["type"]);
 
 /** An empty value with the same shape, used when adding list items. */
@@ -28,7 +31,9 @@ export function JsonField({ fieldKey, value, onChange, depth = 0, path }: FieldP
   if (READONLY_KEYS.has(fieldKey)) return null;
 
   if (typeof value === "string") {
-    const options = ENUM_OPTIONS[fieldKey];
+    // Only offer a list when the current value belongs to it (the same key can mean different things).
+    const candidate = ENUM_OPTIONS[fieldKey];
+    const options = candidate?.includes(value) ? candidate : undefined;
     return (
       <div className="space-y-1">
         <label htmlFor={id} className="text-xs font-medium text-stone-600 dark:text-stone-300">

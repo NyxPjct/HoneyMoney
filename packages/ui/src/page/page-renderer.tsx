@@ -2,6 +2,7 @@ import type { PageBlock, PageDocument } from "@honeymoney/agents";
 import { Check, Gift, Plus, X } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "../cn";
+import { ProductMockup } from "./mockup";
 import { type PageLayout, pageLayout, pageTokens } from "./theme";
 
 /** Only https links are ever rendered as hrefs. */
@@ -224,6 +225,9 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
                 <Cta label={block.ctaLabel} ctx={ctx} inverted={onAccent} />
                 {block.trustLine && <p className="text-sm text-[var(--hm-hero-muted)]">{block.trustLine}</p>}
               </div>
+              {block.mockup && (
+                <ProductMockup {...block.mockup} className="mx-auto mt-12 w-full max-w-[300px] drop-shadow-xl" />
+              )}
               {block.highlights && block.highlights.length > 0 && (
                 <ul className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3">
                   {block.highlights.map((h, i) => (
@@ -246,21 +250,38 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
                   {block.trustLine && <p className="text-sm text-[var(--hm-hero-muted)]">{block.trustLine}</p>}
                 </div>
               </div>
-              {block.highlights && block.highlights.length > 0 && (
-                <ul className={cn("p-6 sm:p-7", onAccent ? "rounded-[var(--hm-radius)] bg-white/12 ring-1 ring-white/30" : card)}>
-                  {block.highlights.map((h, i) => (
-                    <li
-                      key={i}
-                      className={cn(
-                        "flex items-start gap-3 py-3 text-base font-semibold sm:text-lg",
-                        i > 0 && (onAccent ? "border-t border-white/25" : "border-t border-[var(--hm-line)]"),
-                      )}
-                    >
-                      <span className="mt-0.5">{check}</span>
-                      {h}
-                    </li>
-                  ))}
-                </ul>
+              {block.mockup ? (
+                <div>
+                  <ProductMockup {...block.mockup} className="mx-auto w-full max-w-[360px] drop-shadow-2xl" />
+                  {block.highlights && block.highlights.length > 0 && (
+                    <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2">
+                      {block.highlights.map((h, i) => (
+                        <li key={i} className="flex items-center gap-2 text-sm font-semibold">
+                          {check}
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : (
+                block.highlights &&
+                block.highlights.length > 0 && (
+                  <ul className={cn("p-6 sm:p-7", onAccent ? "rounded-[var(--hm-radius)] bg-white/12 ring-1 ring-white/30" : card)}>
+                    {block.highlights.map((h, i) => (
+                      <li
+                        key={i}
+                        className={cn(
+                          "flex items-start gap-3 py-3 text-base font-semibold sm:text-lg",
+                          i > 0 && (onAccent ? "border-t border-white/25" : "border-t border-[var(--hm-line)]"),
+                        )}
+                      >
+                        <span className="mt-0.5">{check}</span>
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                )
               )}
             </div>
           )}

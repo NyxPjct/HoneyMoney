@@ -35,6 +35,11 @@ export function polishPage(doc: PageDocument, copy: Copy, offer: OfferSkeleton, 
           eyebrow: block.eyebrow || sp.eyebrow,
           highlights: block.highlights?.length ? block.highlights : sp.highlights,
           trustLine: block.trustLine || sp.ctaMicrocopy,
+          mockup: block.mockup ?? {
+            title: offer.productName,
+            ...(sp.eyebrow ? { subtitle: sp.eyebrow.slice(0, 120) } : {}),
+            format: offer.format,
+          },
         };
       case "price":
         return {

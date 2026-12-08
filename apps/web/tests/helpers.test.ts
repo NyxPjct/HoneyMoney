@@ -48,3 +48,18 @@ describe("password rule", async () => {
     expect(passwordProblem("maria2026x", "maria@example.com")).toMatch(/e-mail/);
   });
 });
+
+describe("keepalive cron", async () => {
+  const { vi } = await import("vitest");
+  vi.doMock("@/lib/supabase/server", () => ({ createSupabaseAnonClient: () => ({ rpc: async () => ({ data: [], error: null }) }) }));
+  const { GET } = await import("@/app/api/cron/keepalive/route");
+
+  it("pings the database, and only for Vercel Cron when CRON_SECRET is set", async () => {
+    delete process.env.CRON_SECRET;
+    expect((await GET(new Request("https://x/api/cron/keepalive"))).status).toBe(200);
+    process.env.CRON_SECRET = "s3cret";
+    expect((await GET(new Request("https://x/api/cron/keepalive"))).status).toBe(401);
+    expect((await GET(new Request("https://x/api/cron/keepalive", { headers: { authorization: "Bearer s3cret" } }))).status).toBe(200);
+    delete process.env.CRON_SECRET;
+  });
+});

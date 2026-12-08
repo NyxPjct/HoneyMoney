@@ -180,6 +180,22 @@ function Accessory({ kind }: { kind: AgentMeta["accessory"] }): JSX.Element {
           <circle cx="17" cy="8" r="2" fill="#10b981" />
         </g>
       );
+    case "book":
+      return (
+        <g transform="translate(110 80)">
+          <path d="M0 3 Q6 0 11 3 L11 20 Q6 17 0 20Z" fill="#fef3c7" stroke="#b45309" strokeWidth="1.2" />
+          <path d="M11 3 Q16 0 22 3 L22 20 Q16 17 11 20Z" fill="#fff7ed" stroke="#b45309" strokeWidth="1.2" />
+          <path d="M3 8h5M3 11h5M14 8h5M14 11h5" stroke="#d97706" strokeWidth="1" />
+        </g>
+      );
+    case "megaphone":
+      return (
+        <g transform="translate(110 82)">
+          <path d="M2 6 L14 1 L14 17 L2 12Z" fill="#db2777" />
+          <rect x="0" y="6" width="4" height="6" rx="1" fill="#9d174d" />
+          <path d="M17 5 q3 4 0 8 M20 3 q5 6 0 12" stroke="#f472b6" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        </g>
+      );
     case "shield":
       return (
         <g transform="translate(113 78)">

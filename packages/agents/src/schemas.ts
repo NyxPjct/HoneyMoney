@@ -213,6 +213,10 @@ export const PageBlockSchema = z.discriminatedUnion("type", [
     highlights: z.array(text(90)).max(4).optional(),
     /** Small reassurance line under the button, e.g. "Acesso imediato · 7 dias de garantia". */
     trustLine: z.string().trim().max(160).optional(),
+    /** Draws a product mockup (book cover, spreadsheet on a laptop, course on a phone) next to the headline. */
+    mockup: z
+      .object({ title: text(100), subtitle: z.string().trim().max(120).optional(), format: z.enum(PRODUCT_FORMATS) })
+      .optional(),
   }),
   z.object({ type: z.literal("problem"), title: text(120), text: text(1500) }),
   z.object({ type: z.literal("solution"), title: text(120), text: text(1500) }),
@@ -320,6 +324,101 @@ export const SentinelReportSchema = z.object({
 export type SentinelReport = z.infer<typeof SentinelReportSchema>;
 
 /** Everything the pipeline produces, by agent. */
+// --- Product (Producer) -------------------------------------------------------
+
+/** A table the buyer can use as a spreadsheet tab (exported as CSV). */
+export const ProductTableSchema = z.object({
+  title: text(120),
+  columns: z.array(text(60)).min(1).max(8),
+  rows: z.array(z.array(z.string().trim().max(200)).max(8)).max(40),
+});
+export type ProductTable = z.infer<typeof ProductTableSchema>;
+
+export const ProductChapterSchema = z.object({
+  title: text(140),
+  summary: text(400),
+  sections: z.array(z.object({ heading: text(140), body: text(4000) })).min(2).max(8),
+  actionSteps: z.array(text(240)).min(1).max(8),
+  tip: z.string().trim().max(400).optional(),
+  table: ProductTableSchema.optional(),
+});
+export type ProductChapter = z.infer<typeof ProductChapterSchema>;
+
+/** Opening and closing of the material, written before the chapters. */
+export const ProductFrameSchema = z.object({
+  title: text(120),
+  subtitle: text(200),
+  welcome: text(2500),
+  howToUse: z.array(text(240)).min(2).max(6),
+  conclusion: text(2500),
+  nextSteps: z.array(text(240)).min(2).max(6),
+});
+export type ProductFrame = z.infer<typeof ProductFrameSchema>;
+
+export const ProductSafetyNoteSchema = z.object({
+  severity: z.enum(["blocker", "warning"]),
+  location: z.string().max(200),
+  problem: z.string().max(400),
+  suggestion: z.string().max(400),
+});
+
+/** The full product as stored: frame + chapters, plus the deterministic safety review. */
+export const ProductContentSchema = ProductFrameSchema.extend({
+  chapters: z.array(ProductChapterSchema).max(12),
+  /** How many chapters the outline has (the producer fills them one by one). */
+  totalChapters: z.number().int().min(1).max(12),
+  safety: z.array(ProductSafetyNoteSchema).max(60).default([]),
+});
+export type ProductContent = z.infer<typeof ProductContentSchema>;
+
+// --- Promotion kit (Promoter) ---------------------------------------------------
+
+export const CONTENT_FORMATS = ["reels", "carousel", "post", "story", "live"] as const;
+
+/** First call: positioning, content pillars and a 30-day calendar. */
+export const PromotionPlanSchema = z.object({
+  strategy: text(800),
+  bio: text(150),
+  pillars: z.array(z.object({ name: text(60), description: text(240) })).min(3).max(5),
+  calendar: z
+    .array(
+      z.object({
+        day: z.number().int().min(1).max(30),
+        format: z.enum(CONTENT_FORMATS),
+        pillar: text(60),
+        hook: text(160),
+        body: text(700),
+        cta: text(160),
+      }),
+    )
+    .min(10)
+    .max(30),
+});
+export type PromotionPlan = z.infer<typeof PromotionPlanSchema>;
+
+/** Second call: ready-made carousels, objection replies and direct-message scripts. */
+export const PromotionAssetsSchema = z.object({
+  carousels: z
+    .array(
+      z.object({
+        title: text(100),
+        caption: text(1500),
+        slides: z.array(z.object({ heading: text(90), body: z.string().trim().max(240) })).min(4).max(8),
+      }),
+    )
+    .min(1)
+    .max(3),
+  objectionReplies: z.array(z.object({ objection: text(200), reply: text(700) })).min(4).max(10),
+  dmScripts: z.array(z.object({ situation: text(160), message: text(700) })).min(3).max(6),
+});
+export type PromotionAssets = z.infer<typeof PromotionAssetsSchema>;
+
+export const PromotionKitSchema = PromotionPlanSchema.extend({
+  ...PromotionAssetsSchema.shape,
+  safety: z.array(ProductSafetyNoteSchema).max(60).default([]),
+});
+export type PromotionKit = z.infer<typeof PromotionKitSchema>;
+
 export type Deliverables = {
   manager: ManagerOutput;
   researcher: AudienceMap;
@@ -327,6 +426,8 @@ export type Deliverables = {
   copywriter: Copy;
   designer: PageDocument;
   sentinel: SentinelReport;
+  producer: ProductContent;
+  promoter: PromotionKit;
 };
 
 export const DELIVERABLE_SCHEMAS = {
@@ -336,4 +437,6 @@ export const DELIVERABLE_SCHEMAS = {
   copywriter: CopySchema,
   designer: PageDocumentSchema,
   sentinel: SentinelReportSchema,
+  producer: ProductContentSchema,
+  promoter: PromotionKitSchema,
 } as const;

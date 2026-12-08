@@ -85,7 +85,7 @@ describe("runAgent", () => {
       call,
     );
     expect(result.output.status).toBe("rejected");
-    expect(result.output.rejectionReason).toMatch(/binary options/);
+    expect(result.output.rejectionReason).toMatch(/opções binárias/);
     expect(call.calls).toHaveLength(0);
   });
 

@@ -6,7 +6,7 @@ export type AgentMeta = {
   deliverable: string;
   /** Shirt color, hair color, skin tone, accessory. Original characters for HoneyMoney. */
   look: { shirt: string; hair: string; skin: string; hairStyle: "bun" | "short" | "curly" | "long" | "cap" | "bald" };
-  accessory: "clipboard" | "magnifier" | "chess" | "pen" | "palette" | "shield";
+  accessory: "clipboard" | "magnifier" | "chess" | "pen" | "palette" | "shield" | "book" | "megaphone";
 };
 
 export const AGENT_META: Record<AgentName, AgentMeta> = {
@@ -51,5 +51,19 @@ export const AGENT_META: Record<AgentName, AgentMeta> = {
     deliverable: "Aprovação ou lista de ajustes",
     look: { shirt: "#475569", hair: "#9ca3af", skin: "#d6a284", hairStyle: "bald" },
     accessory: "shield",
+  },
+  producer: {
+    name: "Produtora",
+    title: "Escreve o produto: capítulos, passos e tabelas",
+    deliverable: "Produto pronto (PDF)",
+    look: { shirt: "#d97706", hair: "#2b1d14", skin: "#b9805a", hairStyle: "long" },
+    accessory: "book",
+  },
+  promoter: {
+    name: "Divulgadora",
+    title: "Planeja 30 dias de conteúdo e as conversas de venda",
+    deliverable: "Kit de divulgação",
+    look: { shirt: "#db2777", hair: "#5b3a1e", skin: "#f0c09a", hairStyle: "curly" },
+    accessory: "megaphone",
   },
 };

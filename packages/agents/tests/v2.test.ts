@@ -7,7 +7,7 @@ import { buildSystemPrompt } from "../src/run-agent";
 import { copywriter, designer } from "../src/agents";
 import { CopySchema, DELIVERABLE_SCHEMAS, PageDocumentSchema } from "../src/schemas";
 import { schemaSkeleton } from "../src/skeleton";
-import { copy, offer, page } from "./fixtures";
+import { audience, briefing, copy, offer, page } from "./fixtures";
 
 describe("prompt v2", () => {
   it("shows the model a concrete example of the answer, with braces for objects in arrays", () => {
@@ -65,6 +65,7 @@ describe("designer polish", () => {
     expect(doc.checkoutUrl).toBe("");
     const [hero, price, guarantee] = doc.blocks;
     expect(hero).toMatchObject({ eyebrow: copy.salesPage.eyebrow, highlights: copy.salesPage.highlights, trustLine: copy.salesPage.ctaMicrocopy });
+    expect(hero).toMatchObject({ mockup: { title: offer.productName, format: offer.format } });
     expect(price).toMatchObject({ note: copy.salesPage.ctaMicrocopy });
     expect(price?.type === "price" && price.includes?.length).toBeGreaterThan(0);
     expect(guarantee).toMatchObject({ days: 7 });
@@ -92,5 +93,31 @@ describe("free model fallbacks", () => {
     const c = instanceModelConfig({ INSTANCE_AI_MODEL: "a", INSTANCE_AI_FALLBACK_MODELS: " b, ,c " });
     expect(c.ok && c.fallbackModels).toEqual(["b", "c"]);
     expect(() => createModelCaller({ provider: "google", apiKey: "k", model: "a", fallbackModels: ["b"] })).not.toThrow();
+  });
+});
+
+describe("producer and promoter", async () => {
+  const { producerChapter, producerFrame, promoterPlan, promoterAssets, buildSystemPrompt: build } = await import("../src");
+  const { safetyNotes } = await import("../src/safety");
+
+  it("writes one chapter per module, with the module and the outline as delimited data", () => {
+    const prompt = producerChapter.buildPrompt({ briefing, offer, index: 1 });
+    expect(prompt).toContain('<data name="chapter_to_write">');
+    expect(prompt).toContain(offer.modules[1]!.title);
+    expect(prompt).toContain('<data name="outline">');
+    expect(() => producerChapter.buildPrompt({ briefing, offer, index: 99 })).toThrow(/no module/);
+    expect(build(producerFrame as never)).toContain("Product writing playbook");
+  });
+
+  it("plans promotion with the organic promotion playbook and the page link when published", () => {
+    const prompt = promoterPlan.buildPrompt({ briefing, offer, audience, pageUrl: "https://exemplo.app/sites/x" });
+    expect(prompt).toContain("https://exemplo.app/sites/x");
+    expect(build(promoterAssets as never)).toContain("Organic promotion playbook");
+  });
+
+  it("flags income and health claims anywhere in free-form material", () => {
+    const notes = safetyNotes({ chapters: [{ sections: [{ body: "Com isso você vai faturar R$ 5.000 por mês" }] }] }, "product");
+    expect(notes[0]).toMatchObject({ severity: "blocker", location: "product.chapters[0].sections[0].body" });
+    expect(safetyNotes({ text: "Uma rotina simples para começar hoje." }, "product")).toEqual([]);
   });
 });

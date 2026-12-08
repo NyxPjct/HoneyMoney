@@ -170,7 +170,7 @@ describe("publishing", () => {
   it("refuses income promises even on an approved page", async () => {
     const bad = { ...doc, blocks: [{ ...doc.blocks[0], headline: "Fature R$ 10 mil por mês" }] };
     const { caller } = callerWith((q) => (q.table === "pages" ? { data: page(bad, true) } : {}));
-    await expect(caller.pages.publish({ projectId: PROJECT_ID })).rejects.toThrow(/Promises a specific amount/);
+    await expect(caller.pages.publish({ projectId: PROJECT_ID })).rejects.toThrow(/Promete um valor em dinheiro/);
   });
 
   it("publishes the exact approved draft as a snapshot", async () => {

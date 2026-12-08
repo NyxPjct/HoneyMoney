@@ -5,6 +5,11 @@ All notable changes to HoneyMoney. Versions follow [Semantic Versioning](https:/
 ## [Unreleased]
 
 ### Added
+- **Produtora**: a new agent that writes the product itself (opening, one chapter per module with practical steps, tips and tables, conclusion) and a professional A4 PDF of it, with tables downloadable as spreadsheets (CSV).
+- **Divulgadora**: a new agent that builds an organic promotion kit (bio, content pillars, 30-day calendar, ready carousels, objection replies and direct/WhatsApp messages).
+- Product mockups (book cover, spreadsheet on a laptop, course or mentoring on a phone) next to the sales page headline and on the PDF covers.
+- Daily keep-alive (Vercel Cron) so a free Supabase project is not paused for inactivity.
+- Automatic safety messages are now in Portuguese.
 - Agents trained with professional playbooks for research, offer design, copywriting, calls to action and conversion design (prompts v2).
 - New sales page sections: highlight, before/after comparison, how it works, about the creator; richer hero (label, highlights, reassurance line), price card with everything included, guarantee seal.
 - Redesigned sales pages: four styles (light, bold, elegant, dark), nine colours, three heading typefaces, sticky buy bar on phones.

@@ -28,7 +28,7 @@ const NEGATION_BEFORE =
   /\b(sem|n[ãa]o|nada de|nenhum[a]?|nunca|nem|sin|ning[uú]n[a]?|no|without|not|never|prometiam|prometem|prometia|promet[ií]an|promised|promise)\b[^.!?\n]{0,30}$/i;
 
 const INCOME_SUGGESTION =
-  "Remove any amount the buyer will earn. Describe what the product teaches or delivers instead.";
+  "Tire qualquer valor que a pessoa vá ganhar. Descreva o que o produto ensina ou entrega.";
 
 export const CLAIM_RULES: readonly Rule[] = [
   // Income promises (pt-BR, es, en). Verbs like "ganhe" are only flagged together with a
@@ -38,7 +38,7 @@ export const CLAIM_RULES: readonly Rule[] = [
     severity: "blocker",
     pattern:
       /\b(fatur[ae]r?|fature|faturando|faturei|lucr[ae]r?|lucre|lucrando|earn|earning|earns)\b[^.!?\n]{0,40}(R\$|US\$|\$|€)\s?\d/i,
-    problem: "Promises a specific amount of money to the buyer.",
+    problem: "Promete um valor em dinheiro para quem comprar.",
     suggestion: INCOME_SUGGESTION,
   },
   {
@@ -46,14 +46,14 @@ export const CLAIM_RULES: readonly Rule[] = [
     severity: "blocker",
     pattern:
       /\b(ganh[ae]r?|ganhe|ganhando|gan[ae]r?|ganarás|make|making)\b[^.!?\n]{0,25}(R\$|US\$|\$|€)\s?\d[\d.,]*\s*(mil|k)?\s*(por|\/|ao|no|per|a|al)\s*(dia|m[eê]s|semana|day|month|week|d[ií]a)\b/i,
-    problem: "Promises earnings per day/week/month.",
+    problem: "Promete ganhos por dia, semana ou mês.",
     suggestion: INCOME_SUGGESTION,
   },
   {
     category: "income_claim",
     severity: "blocker",
     pattern: /renda (extra |mensal |passiva )?de (at[eé] )?(R\$|US\$|\$|€)\s?\d|ingresos? (extra )?de (hasta )?(\$|€)\s?\d/i,
-    problem: "Promises a specific income.",
+    problem: "Promete uma renda específica.",
     suggestion: INCOME_SUGGESTION,
   },
   {
@@ -61,22 +61,22 @@ export const CLAIM_RULES: readonly Rule[] = [
     severity: "warning",
     pattern:
       /(R\$|US\$|\$|€)\s?\d[\d.,]*\s*(mil|k)?\+?\s*(por|\/|ao|no|per|al)\s*(dia|m[eê]s|semana|day|month|week|d[ií]a)\b/i,
-    problem: "Mentions an amount per day/week/month. Fine for price framing, not for earnings.",
-    suggestion: "Make sure this is about the price, not about what the buyer will earn or save.",
+    problem: "Cita um valor por dia, semana ou mês. Tudo bem se for sobre o preço, não sobre ganhos.",
+    suggestion: "Confirme que o valor é do preço, e não do que a pessoa vai ganhar ou economizar.",
   },
   {
     category: "income_claim",
     severity: "blocker",
     pattern:
       /renda (extra |passiva )?garantida|ingresos? (extra |pasivos? )?garantizados?|guaranteed (income|earnings|profits?)|lucro garantido/i,
-    problem: "Promises guaranteed income.",
+    problem: "Promete renda garantida.",
     suggestion: INCOME_SUGGESTION,
   },
   {
     category: "income_claim",
     severity: "blocker",
     pattern: /dinheiro f[aá]cil|dinero f[aá]cil|easy money|fique rico|get rich|hazte rico|enrique[cç]a r[aá]pido/i,
-    problem: "Uses get-rich-quick language.",
+    problem: "Usa linguagem de enriquecimento rápido.",
     suggestion: INCOME_SUGGESTION,
   },
   // Guaranteed results (refund guarantees like "garantia de 7 dias" are fine)
@@ -85,55 +85,55 @@ export const CLAIM_RULES: readonly Rule[] = [
     severity: "blocker",
     pattern:
       /resultados? garantidos?|garantimos (que|o seu|seu|o) (voc[eê]|resultado|sucesso)|100% (de )?(sucesso|garantido|eficaz)|guaranteed results?|results? guaranteed|resultados? garantizados?/i,
-    problem: "Guarantees a result the seller cannot control.",
-    suggestion: "Keep the refund guarantee, but do not guarantee outcomes. Describe the method and effort involved.",
+    problem: "Garante um resultado que não depende só de quem vende.",
+    suggestion: "Mantenha a garantia de reembolso, mas não garanta resultados. Descreva o método e o esforço envolvido.",
   },
   // Health claims
   {
     category: "health_claim",
     severity: "blocker",
     pattern: /\b(cura|curar|curam|cure|cures|curing)\b/i,
-    problem: "Claims to cure a condition.",
-    suggestion: "Remove cure claims. Health products must not promise treatment outcomes.",
+    problem: "Promete curar um problema de saúde.",
+    suggestion: "Tire a promessa de cura. Produtos sobre saúde não podem prometer resultados de tratamento.",
   },
   {
     category: "health_claim",
     severity: "blocker",
     pattern:
       /\b(perca|perder|emagre[cç]a|elimine|eliminar|lose|pierde|pierda|baje|bajar)\s+(at[eé]\s+|up to\s+|hasta\s+)?\d+\s?(kg|quilos|kilos|lbs?|pounds|libras)\b/i,
-    problem: "Promises a specific weight loss.",
-    suggestion: "Remove the number of kilos/pounds. Talk about habits and knowledge instead.",
+    problem: "Promete uma perda de peso específica.",
+    suggestion: "Tire o número de quilos. Fale de hábitos e conhecimento.",
   },
   {
     category: "health_claim",
     severity: "blocker",
     pattern:
       /sem (precisar de )?(rem[eé]dio|m[eé]dico)|substitui (o )?(m[eé]dico|tratamento|rem[eé]dio)|replaces? (your )?(doctor|medication|treatment)|reemplaza (al )?(m[eé]dico|tratamiento)/i,
-    problem: "Suggests replacing medical treatment.",
-    suggestion: "Never suggest skipping a doctor or medication.",
+    problem: "Sugere substituir tratamento médico.",
+    suggestion: "Nunca sugira deixar de ir ao médico ou parar um remédio.",
   },
   {
     category: "health_claim",
     severity: "warning",
     pattern: /milagr|miracle|milagro/i,
-    problem: "Uses 'miracle' language, common in misleading health and money offers.",
-    suggestion: "Prefer concrete, verifiable descriptions.",
+    problem: "Usa a palavra \"milagre\", comum em ofertas enganosas de saúde e dinheiro.",
+    suggestion: "Prefira descrições concretas e verificáveis.",
     ignoreWhenNegated: true,
   },
 ];
 
 /** Topics the product refuses to help with (spec: trading, binary options, bets, "sócio" schemes). */
 const PROHIBITED_TOPICS: readonly { pattern: RegExp; label: string }[] = [
-  { pattern: /op[cç][oõ]es bin[aá]rias|binary options?|opciones binarias/i, label: "binary options" },
-  { pattern: /\b(day[\s-]?trad(e|ing)|forex|trading|trader)\b/i, label: "trading" },
+  { pattern: /op[cç][oõ]es bin[aá]rias|binary options?|opciones binarias/i, label: "opções binárias" },
+  { pattern: /\b(day[\s-]?trad(e|ing)|forex|trading|trader)\b/i, label: "trading/day trade" },
   {
     pattern: /\b(apostas?|apuestas?|betting|bets?|cassino|casino|tigrinho|bet365|aviator)\b/i,
-    label: "betting / gambling",
+    label: "apostas",
   },
-  { pattern: /sinais (de|para) (trade|cripto|apostas|opç)|signals? (for|de) (trading|crypto|bets)/i, label: "trading signals" },
+  { pattern: /sinais (de|para) (trade|cripto|apostas|opç)|signals? (for|de) (trading|crypto|bets)/i, label: "sinais de trading" },
   {
     pattern: /pir[aâ]mide financeira|esquema de s[oó]cios?|marketing multin[ií]vel|ponzi|pyramid scheme/i,
-    label: "pyramid / 'partner' schemes",
+    label: "pirâmide ou esquema de \"sócios\"",
   },
 ];
 
@@ -199,7 +199,7 @@ export function checkClaims(fields: readonly TextField[]): ResponsibleAgentIssue
           severity: rule.severity,
           category: rule.category,
           location: field.path,
-          problem: `${rule.problem} Found: "${excerpt(field.text, match.index)}"`,
+          problem: `${rule.problem} Trecho: "${excerpt(field.text, match.index)}"`,
           suggestion: rule.suggestion,
         });
       }
@@ -211,8 +211,8 @@ export function checkClaims(fields: readonly TextField[]): ResponsibleAgentIssue
         severity: "blocker",
         category: "prohibited_topic",
         location: field.path,
-        problem: `Mentions a topic HoneyMoney does not support (${topic}).`,
-        suggestion: "Remove it. HoneyMoney only helps create and sell your own products.",
+        problem: `Fala de um tema que o HoneyMoney não apoia (${topic}).`,
+        suggestion: "Remova. O HoneyMoney só ajuda a criar e vender seus próprios produtos.",
       });
     }
   }
@@ -247,8 +247,8 @@ export function checkPrice(offer: OfferSkeleton): ResponsibleAgentIssue[] {
         severity: "warning",
         category: "price_mismatch",
         location: "offer.suggestedPrice",
-        problem: "The suggested price is zero.",
-        suggestion: "If the product is free on purpose, keep it; otherwise suggest a price.",
+        problem: "O preço sugerido é zero.",
+        suggestion: "Se o produto for gratuito de propósito, mantenha; senão, sugira um preço.",
       },
     ];
   }
@@ -259,8 +259,8 @@ export function checkPrice(offer: OfferSkeleton): ResponsibleAgentIssue[] {
         severity: "blocker",
         category: "price_mismatch",
         location: "offer.suggestedPrice",
-        problem: `Price is far above what is usual for this format (typical range R$ ${min}–${max}).`,
-        suggestion: "Lower the price or change the format so price and delivery match.",
+        problem: `O preço está muito acima do comum para este formato (faixa típica de R$ ${min} a R$ ${max}).`,
+        suggestion: "Baixe o preço ou mude o formato para que preço e entrega combinem.",
       },
     ];
   }
@@ -271,8 +271,8 @@ export function checkPrice(offer: OfferSkeleton): ResponsibleAgentIssue[] {
         severity: "warning",
         category: "price_mismatch",
         location: "offer.suggestedPrice",
-        problem: `Price is outside the usual range for this format (R$ ${min}–${max}).`,
-        suggestion: "Double-check that the price matches what is delivered.",
+        problem: `O preço está fora da faixa comum para este formato (R$ ${min} a R$ ${max}).`,
+        suggestion: "Confira se o preço combina com o que é entregue.",
       },
     ];
   }
@@ -308,8 +308,8 @@ export function checkCopiedText(fields: readonly TextField[], referenceTexts: re
           severity: "blocker",
           category: "copied_text",
           location: field.path,
-          problem: `Reuses text from the reference offer: "${s}…"`,
-          suggestion: "Rewrite in original words. Use the reference only for structure and angles.",
+          problem: `Repete texto da oferta de referência: "${s}…"`,
+          suggestion: "Reescreva com palavras próprias. Use a referência só para estrutura e ângulos.",
         });
         break;
       }
@@ -330,4 +330,17 @@ export function runDeterministicChecks(d: {
     ...(d.offer ? checkPrice(d.offer) : []),
     ...checkCopiedText(fields, d.referenceTexts ?? []),
   ];
+}
+
+/**
+ * Deterministic review of free-form material (the written product, the promotion kit): the same
+ * claim and prohibited-topic rules the Sentinel applies, reported as notes the user sees.
+ */
+export function safetyNotes(
+  value: unknown,
+  root: string,
+): { severity: "blocker" | "warning"; location: string; problem: string; suggestion: string }[] {
+  const fields: TextField[] = [];
+  walk(value, root, "copywriter", fields);
+  return checkClaims(fields).map(({ severity, location, problem, suggestion }) => ({ severity, location, problem, suggestion }));
 }

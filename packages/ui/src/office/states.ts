@@ -22,6 +22,8 @@ export const OFFICE_AGENTS: readonly AgentName[] = [
   "copywriter",
   "designer",
   "sentinel",
+  "producer",
+  "promoter",
 ];
 
 /** How long an agent shows the "handing off" animation after finishing. */

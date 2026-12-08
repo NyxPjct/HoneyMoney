@@ -72,7 +72,8 @@ export type PipelineOutcome =
 
 type AnyAgent = AgentDefinition<unknown, unknown>;
 
-const DEFINITIONS: Record<AgentName, AnyAgent> = {
+/** Agents of the offer pipeline (the producer and promoter run on demand, outside it). */
+const DEFINITIONS: Record<PipelineAgent | "sentinel", AnyAgent> = {
   manager: manager as AnyAgent,
   researcher: researcher as AnyAgent,
   strategist: strategist as AnyAgent,
@@ -145,7 +146,7 @@ export async function runOfferPipeline(options: PipelineOptions): Promise<Pipeli
   const { store, runtime, call } = options;
   const ctx = { briefing: options.briefing, reference: options.reference, referenceTexts: options.referenceTexts };
 
-  const execute = async (agent: AgentName, input: unknown, round: number): Promise<unknown> =>
+  const execute = async (agent: PipelineAgent | "sentinel", input: unknown, round: number): Promise<unknown> =>
     runtime.step(`${agent}-r${round}`, async () => {
       const def = DEFINITIONS[agent];
       const runId = await store.startRun({ agent, round, promptVersion: def.version, input });
