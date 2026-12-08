@@ -7,6 +7,7 @@ All notable changes to HoneyMoney. Versions follow [Semantic Versioning](https:/
 ### Added
 - **Produtora**: a new agent that writes the product itself (opening, one chapter per module with practical steps, tips and tables, conclusion) and a professional A4 PDF of it, with tables downloadable as spreadsheets (CSV).
 - **Divulgadora**: a new agent that builds an organic promotion kit (bio, content pillars, 30-day calendar, ready carousels, objection replies and direct/WhatsApp messages).
+- Carousel slides (1080×1350) and a square post/ad image (1080×1080) rendered as PNG in the page theme, with download buttons in the promotion kit.
 - Product mockups (book cover, spreadsheet on a laptop, course or mentoring on a phone) next to the sales page headline and on the PDF covers.
 - Daily keep-alive (Vercel Cron) so a free Supabase project is not paused for inactivity.
 - Automatic safety messages are now in Portuguese.

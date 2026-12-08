@@ -1,4 +1,4 @@
-import { type AgentName, PageDocumentSchema, pickLatestDeliverables } from "@honeymoney/agents";
+import { type AgentName, pickLatestDeliverables } from "@honeymoney/agents";
 import { buttonVariants } from "@honeymoney/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -13,18 +13,15 @@ export default async function PromotionPage({ params }: { params: Promise<{ id: 
   const supabase = await createSupabaseServerClient();
   const { data: project } = await supabase.from("projects").select("id, name").eq("id", id).maybeSingle();
   if (!project) notFound();
-  const [{ data: runs }, { data: page }] = await Promise.all([
+  const [{ data: runs }] = await Promise.all([
     supabase
       .from("agent_runs")
       .select("agent, status, output, edited_output, created_at")
       .eq("project_id", id)
       .order("created_at", { ascending: false })
       .limit(300),
-    supabase.from("pages").select("blocks").eq("project_id", id).maybeSingle(),
   ]);
   const kit = pickLatestDeliverables((runs ?? []).map((r) => ({ ...r, agent: r.agent as AgentName }))).promoter;
-  const doc = PageDocumentSchema.safeParse(page?.blocks);
-  const theme = doc.success ? doc.data.theme : { accent: "amber" as const, style: "clean" as const };
 
   if (!kit) {
     return (
@@ -37,5 +34,5 @@ export default async function PromotionPage({ params }: { params: Promise<{ id: 
     );
   }
 
-  return <PromotionKitView id={id} kit={kit} theme={theme} name={project.name} />;
+  return <PromotionKitView id={id} kit={kit} />;
 }
