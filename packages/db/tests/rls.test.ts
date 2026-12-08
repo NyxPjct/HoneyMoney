@@ -517,3 +517,23 @@ describe("security hardening (usage ledger, private helpers, quotas)", () => {
     expect(message).toMatch(/project limit/);
   });
 });
+
+describe("producer and promoter agents", () => {
+  it("stores runs for the new agents and lets owners edit a long written product", async () => {
+    const big = { text: "x".repeat(200_000) };
+    await db.admin.query("begin");
+    try {
+      const r = await db.admin.query<{ id: string }>(
+        "insert into public.agent_runs (project_id, user_id, agent, prompt_version) values ($1, $2, 'producer', 'producer@1') returning id",
+        [aliceProject, alice],
+      );
+      await db.admin.query("insert into public.agent_runs (project_id, user_id, agent, prompt_version) values ($1, $2, 'promoter', 'promoter@1')", [aliceProject, alice]);
+      await db.admin.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: alice, role: "authenticated" })]);
+      await db.admin.query("set local role authenticated");
+      const u = await db.admin.query("update public.agent_runs set edited_output = $1 where id = $2", [JSON.stringify(big), r.rows[0]!.id]);
+      expect(u.rowCount).toBe(1);
+    } finally {
+      await db.admin.query("rollback");
+    }
+  });
+});

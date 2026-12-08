@@ -1,4 +1,4 @@
-import type { AgentName } from "@honeymoney/agents";
+import { ACCENTS, type AgentName, PAGE_FONTS, PAGE_STYLES } from "@honeymoney/agents";
 
 export const STATUS_LABELS: Record<string, { label: string; tone: "neutral" | "amber" | "green" | "blue" | "red" }> = {
   draft: { label: "Rascunho", tone: "neutral" },
@@ -25,7 +25,7 @@ export const PROVIDER_LABELS: Record<string, string> = {
 
 export const LOCALE_LABELS: Record<string, string> = { "pt-BR": "Português (Brasil)", es: "Español", en: "English" };
 
-export const AGENT_ORDER: AgentName[] = ["manager", "researcher", "strategist", "copywriter", "designer", "sentinel"];
+export const AGENT_ORDER: AgentName[] = ["manager", "researcher", "strategist", "copywriter", "designer", "sentinel", "producer", "promoter"];
 
 /** Field labels for deliverables and page blocks (pt-BR). Unknown keys are humanized. */
 export const FIELD_LABELS: Record<string, string> = {
@@ -87,14 +87,60 @@ export const FIELD_LABELS: Record<string, string> = {
   category: "Categoria",
   location: "Onde",
   suggestion: "Sugestão",
+  triggers: "Gatilhos (quando procuram solução)",
+  failedAttempts: "O que já tentaram",
+  bigIdea: "Grande ideia",
+  transformation: "Transformação",
+  before: "Antes",
+  after: "Depois",
+  ctaMicrocopy: "Frase abaixo do botão",
+  eyebrow: "Etiqueta acima do título",
+  highlights: "Destaques",
+  howItWorks: "Como funciona",
+  authorStory: "História de quem criou",
+  beforeAfter: "Antes e depois",
+  without: "Sem",
+  with: "Com",
+  closingHeadline: "Chamada final",
+  subtitle: "Subtítulo",
+  welcome: "Boas-vindas",
+  howToUse: "Como usar o material",
+  chapters: "Capítulos",
+  sections: "Seções",
+  heading: "Título da seção",
+  actionSteps: "Na prática",
+  tip: "Dica",
+  table: "Tabela",
+  columns: "Colunas",
+  rows: "Linhas",
+  conclusion: "Conclusão",
+  nextSteps: "Próximos passos",
+  totalChapters: "Total de capítulos",
+  safety: "Alertas de segurança",
+  strategy: "Estratégia",
+  bio: "Bio do perfil",
+  pillars: "Pilares de conteúdo",
+  calendar: "Calendário de 30 dias",
+  day: "Dia",
+  pillar: "Pilar",
+  carousels: "Carrosséis",
+  slides: "Slides",
+  caption: "Legenda",
+  objectionReplies: "Respostas para objeções",
+  objection: "Objeção",
+  reply: "Resposta",
+  dmScripts: "Mensagens para direct/WhatsApp",
+  situation: "Situação",
+  message: "Mensagem",
 };
 
 export const ENUM_OPTIONS: Record<string, readonly string[]> = {
   format: ["ebook", "course", "spreadsheet", "mentoring", "template", "other"],
   currency: ["BRL", "USD", "EUR"],
   awarenessLevel: ["unaware", "problem_aware", "solution_aware", "product_aware", "most_aware"],
-  accent: ["amber", "emerald", "sky", "violet", "rose", "slate"],
-  style: ["clean", "bold"],
+  accent: ACCENTS,
+  style: PAGE_STYLES,
+  font: PAGE_FONTS,
 };
 
 export function fieldLabel(key: string): string {

@@ -1,6 +1,15 @@
 import type { z } from "zod";
 
-export const AGENT_NAMES = ["manager", "researcher", "strategist", "copywriter", "designer", "sentinel"] as const;
+export const AGENT_NAMES = [
+  "manager",
+  "researcher",
+  "strategist",
+  "copywriter",
+  "designer",
+  "sentinel",
+  "producer",
+  "promoter",
+] as const;
 export type AgentName = (typeof AGENT_NAMES)[number];
 
 /** Agents whose deliverables the Sentinel can send back for changes. */

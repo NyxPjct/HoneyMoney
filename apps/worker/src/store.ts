@@ -14,6 +14,28 @@ import type { AdminClient } from "./supabase";
 
 export { pickLatestDeliverables };
 
+/**
+ * Reserve one model call on the usage ledger (atomic per user, rows users cannot delete), or stop
+ * the run with a non-retriable error when a limit is reached.
+ */
+export async function reserveModelCall(admin: AdminClient, userId: string, keySource: "user" | "instance"): Promise<void> {
+  const limits = readLimits();
+  const { data: allowed, error } = await admin.rpc("consume_agent_run", {
+    p_user_id: userId,
+    p_key_source: keySource,
+    p_hourly_limit: limits.hourlyRuns,
+    p_instance_daily_limit: limits.instanceDailyRuns,
+  });
+  if (error) throw new Error(`check usage limit: ${error.message}`);
+  if (!allowed) {
+    throw new NonRetriableError(
+      keySource === "instance"
+        ? "Limite de uso do modelo gratuito atingido. Volte mais tarde ou use sua própria chave de IA."
+        : "Muitas gerações na última hora. Tente de novo mais tarde.",
+    );
+  }
+}
+
 export function slugCandidates(productName: string, random: () => string): string[] {
   const base = slugify(productName);
   const first = RESERVED_SLUGS.has(base) ? `${base}-oferta` : base;
@@ -50,22 +72,7 @@ export function createSupabaseStore(
     },
 
     async startRun({ agent, round, promptVersion, input }) {
-      // Reserve the model call first: atomic per user, counted on a ledger users cannot delete.
-      const limits = readLimits();
-      const { data: allowed, error: limitError } = await admin.rpc("consume_agent_run", {
-        p_user_id: project.user_id,
-        p_key_source: keySource,
-        p_hourly_limit: limits.hourlyRuns,
-        p_instance_daily_limit: limits.instanceDailyRuns,
-      });
-      fail("check usage limit", limitError);
-      if (!allowed) {
-        throw new NonRetriableError(
-          keySource === "instance"
-            ? "Limite de uso do modelo gratuito atingido. Volte mais tarde ou use sua própria chave de IA."
-            : "Muitas gerações na última hora. Tente de novo mais tarde.",
-        );
-      }
+      await reserveModelCall(admin, project.user_id, keySource);
       const { data, error } = await admin
         .from("agent_runs")
         .insert({

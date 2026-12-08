@@ -24,7 +24,33 @@ export const CreateProjectSchema = z.object({
 });
 
 /** Agents whose deliverables the user edits in the office panel (the page has its own editor). */
-const EDITABLE_AGENTS = ["researcher", "strategist", "copywriter"] as const;
+const EDITABLE_AGENTS = ["researcher", "strategist", "copywriter", "producer", "promoter"] as const;
+
+/** Starts an on-demand agent (Producer or Promoter) once the offer exists. */
+async function enqueueOnDemand(ctx: AuthedCtx, projectId: string, agent: "producer" | "promoter") {
+  const project = await loadOwnProject(ctx.supabase, projectId);
+  if (project.status === "generating") {
+    throw new TRPCError({ code: "CONFLICT", message: "Espere os agentes terminarem a oferta." });
+  }
+  const { data: runs } = await ctx.supabase
+    .from("agent_runs")
+    .select("agent, status")
+    .eq("project_id", projectId)
+    .in("agent", ["strategist", "researcher", agent]);
+  if (!runs?.some((r) => r.agent === "strategist" && r.status === "succeeded")) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Gere a oferta primeiro." });
+  }
+  if (runs.some((r) => r.agent === agent && (r.status === "running" || r.status === "queued"))) {
+    throw new TRPCError({ code: "CONFLICT", message: "Esta agente já está trabalhando neste projeto." });
+  }
+  await assertCanGenerate(ctx.supabase, ctx.user.id, project.ai_provider);
+  try {
+    if (agent === "producer") await sendEvent("product/write.requested", { projectId, userId: ctx.user.id });
+    else await sendEvent("promotion/requested", { projectId, userId: ctx.user.id });
+  } catch {
+    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "A fila dos agentes está indisponível. Tente novamente." });
+  }
+}
 
 type AuthedCtx = Context & { user: NonNullable<Context["user"]> };
 
@@ -172,6 +198,16 @@ export const projectsRouter = router({
       if (error) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Não foi possível salvar a edição." });
       return { ok: true };
     }),
+
+  writeProduct: protectedProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
+    await enqueueOnDemand(ctx, input.id, "producer");
+    return { ok: true };
+  }),
+
+  promote: protectedProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
+    await enqueueOnDemand(ctx, input.id, "promoter");
+    return { ok: true };
+  }),
 
   approveStep: protectedProcedure
     .input(z.object({ id: z.uuid(), agent: z.enum(AGENT_NAMES) }))

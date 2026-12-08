@@ -15,6 +15,8 @@ const W: Record<AgentName, VisualState> = {
   copywriter: "waiting",
   designer: "waiting",
   sentinel: "waiting",
+  producer: "waiting",
+  promoter: "waiting",
 };
 
 const FRAMES: Frame[] = [
@@ -29,6 +31,9 @@ const FRAMES: Frame[] = [
   { states: { manager: "working", researcher: "done", strategist: "done", copywriter: "handoff", designer: "working", sentinel: "waiting" }, log: "Designer atualiza a página com a copy nova." },
   { states: { manager: "working", researcher: "done", strategist: "done", copywriter: "done", designer: "handoff", sentinel: "working" }, log: "Sentinela revisa de novo." },
   { states: { manager: "done", researcher: "done", strategist: "done", copywriter: "done", designer: "done", sentinel: "done" }, log: "Aprovado! Agora você revisa, cola o link do checkout e publica." },
+  { states: { manager: "done", researcher: "done", strategist: "done", copywriter: "done", designer: "done", sentinel: "done", producer: "working" }, log: "Produtora escreve o produto capítulo por capítulo, com passos práticos e tabelas." },
+  { states: { manager: "done", researcher: "done", strategist: "done", copywriter: "done", designer: "done", sentinel: "done", producer: "done", promoter: "working" }, log: "Divulgadora monta 30 dias de conteúdo, carrosséis e respostas para objeções." },
+  { states: { manager: "done", researcher: "done", strategist: "done", copywriter: "done", designer: "done", sentinel: "done", producer: "done", promoter: "done" }, log: "Tudo pronto: produto em PDF, página publicada e plano de divulgação." },
 ];
 
 export function OfficeDemo() {

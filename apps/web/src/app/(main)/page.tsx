@@ -14,6 +14,8 @@ const HERO_STATES: Record<(typeof AGENT_ORDER)[number], VisualState> = {
   copywriter: "working",
   designer: "waiting",
   sentinel: "waiting",
+  producer: "waiting",
+  promoter: "waiting",
 };
 
 const STEPS = [

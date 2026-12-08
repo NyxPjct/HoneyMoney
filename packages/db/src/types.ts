@@ -9,7 +9,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type UserRole = "user" | "admin";
 export type ProjectStatus = "draft" | "generating" | "review" | "published";
-export type AgentNameDb = "manager" | "researcher" | "strategist" | "copywriter" | "designer" | "sentinel";
+export type AgentNameDb = "manager" | "researcher" | "strategist" | "copywriter" | "designer" | "sentinel" | "producer" | "promoter";
 export type AgentRunStatus = "queued" | "running" | "succeeded" | "failed" | "needs_input" | "changes_requested";
 export type KeyProvider = "google" | "openai" | "anthropic";
 export type ProjectAiProvider = "instance" | KeyProvider;

@@ -18,9 +18,9 @@ export const manager: AgentDefinition<ManagerInput, ManagerOutput> = {
     if (!topic) return null;
     return {
       status: "rejected",
-      summary: "The briefing is about a topic HoneyMoney does not support.",
+      summary: "O briefing fala de um tema que o HoneyMoney não apoia.",
       questions: [],
-      rejectionReason: `HoneyMoney helps you create and sell your own products. It does not work with ${topic}.`,
+      rejectionReason: `O HoneyMoney ajuda você a criar e vender seus próprios produtos. Ele não trabalha com ${topic}.`,
     };
   },
   buildPrompt: ({ briefing }) =>
