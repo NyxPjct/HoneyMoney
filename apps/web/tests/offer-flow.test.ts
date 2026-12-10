@@ -45,6 +45,20 @@ beforeEach(() => {
 });
 
 describe("offer creation flow (API)", () => {
+  it("sends a creator's change request (Pedir ajuste) to the chosen agent", async () => {
+    const { caller } = callerWith((q) => {
+      if (q.table === "usage_events") return { count: 0 };
+      if (q.table === "projects") return { data: { id: PROJECT_ID, status: "review", ai_provider: "instance" } };
+      return {};
+    });
+    await caller.projects.refine({ id: PROJECT_ID, agent: "copywriter", instruction: "Headline mais curta" });
+    expect(sent).toEqual([
+      { name: "project/generation.requested", data: { projectId: PROJECT_ID, userId: USER.id, startFrom: "copywriter", userRequest: "Headline mais curta" } },
+    ]);
+    await expect(caller.projects.refine({ id: PROJECT_ID, agent: "manager" as never, instruction: "x".repeat(10) })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.projects.refine({ id: PROJECT_ID, agent: "copywriter", instruction: "x".repeat(501) })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
   it("creates the project with the user's client and queues the agents", async () => {
     const { caller, supabase } = callerWith((q) => {
       if (q.table === "usage_events") return { count: 0 };

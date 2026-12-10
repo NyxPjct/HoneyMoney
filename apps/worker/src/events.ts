@@ -3,7 +3,7 @@ import type { AgentName, PipelineAgent } from "@honeymoney/agents";
 /** Every event the web app sends to the queue. */
 export type Events = {
   "project/generation.requested": {
-    data: { projectId: string; userId: string; startFrom?: PipelineAgent };
+    data: { projectId: string; userId: string; startFrom?: PipelineAgent; userRequest?: string };
   };
   "project/step.approved": {
     data: { projectId: string; userId: string; agent: AgentName };

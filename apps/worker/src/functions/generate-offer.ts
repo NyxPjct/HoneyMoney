@@ -38,7 +38,7 @@ export const generateOffer = inngest.createFunction(
   { event: "project/generation.requested" },
   async ({ event, step }) => {
     const admin = getAdminClient();
-    const { projectId, userId, startFrom } = event.data;
+    const { projectId, userId, startFrom, userRequest } = event.data;
 
     const project = await step.run("load-project", async () => {
       const { data, error } = await admin
@@ -95,6 +95,7 @@ export const generateOffer = inngest.createFunction(
       secrets: caller.secrets,
       store,
       startFrom,
+      userRequest: startFrom ? userRequest?.slice(0, 500) : undefined,
       reviewEachStep: project.review_each_step,
       runtime: {
         step: <T>(id: string, fn: () => Promise<T>) => step.run(id, fn) as unknown as Promise<T>,
