@@ -109,6 +109,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Reuse downloaded Gradle dependencies between runs (fewer requests to Maven Central).
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile/android/**/*.gradle*
+            apps/mobile/android/**/gradle-wrapper.properties
       - run: pnpm install --frozen-lockfile
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
@@ -132,16 +137,25 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
+          # Maven Central sometimes answers 429 Too Many Requests to CI runners: retry with a pause.
+          gradle_build() {
+            for attempt in 1 2 3; do
+              ./gradlew --no-daemon "$@" && return 0
+              echo "::warning::Gradle failed (attempt $attempt), retrying in $((attempt * 60)) s"
+              sleep $((attempt * 60))
+            done
+            return 1
+          }
           VERSION="$(node -p "require('../package.json').version")"
           OUT="$GITHUB_WORKSPACE/HoneyMoney-$VERSION-android.apk"
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
-            ./gradlew --no-daemon assembleRelease
+            gradle_build assembleRelease
             cp app/build/outputs/apk/release/app-release.apk "$OUT"
           else
             echo "::notice::No signing secrets configured: shipping a debug-signed APK."
-            ./gradlew --no-daemon assembleDebug
+            gradle_build assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
           fi
       - uses: actions/upload-artifact@v4
