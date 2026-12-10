@@ -19,6 +19,7 @@ import { PROVIDER_LABELS, STATUS_LABELS } from "@/lib/labels";
 import { publishedUrl } from "@/lib/site";
 import { trpc } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
+import { useFinishNotification } from "@/lib/use-finish-notification";
 import { useProjectRealtime } from "@/lib/use-project-realtime";
 
 type Data = RouterOutputs["projects"]["get"];
@@ -46,6 +47,11 @@ export function ProjectOffice({ id }: { id: string }) {
     },
   );
   useProjectRealtime(id, () => void utils.projects.get.invalidate({ id }));
+  const snapshot = useMemo(
+    () => (query.data ? { projectStatus: query.data.project.status, runs: query.data.runs } : undefined),
+    [query.data],
+  );
+  useFinishNotification(snapshot, query.data?.project.name);
   const [selected, setSelected] = useState<AgentName | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -129,7 +135,10 @@ function ProjectPanel({ data, onSelect }: { data: Data; onSelect: (a: AgentName)
         <h2 className="font-semibold">Projeto</h2>
 
         {generating && !project.awaiting_agent && (
-          <Alert tone="info">Os agentes estão trabalhando. Você pode sair desta tela; o trabalho continua.</Alert>
+          <Alert tone="info">
+            Os agentes estão trabalhando. Você pode sair desta tela; o trabalho continua.
+            <NotifyButton />
+          </Alert>
         )}
 
         {project.awaiting_agent && (
@@ -479,5 +488,22 @@ function OnDemandCard({ data, latest }: { data: Data; latest: Partial<Record<Age
       </div>
       {error && <Alert tone="error">{error.message}</Alert>}
     </Card>
+  );
+}
+
+/** Asks once for permission to show a browser notification when the agents finish. */
+function NotifyButton() {
+  const [permission, setPermission] = useState<string>(() =>
+    typeof Notification === "undefined" ? "unsupported" : Notification.permission,
+  );
+  if (permission !== "default") return null;
+  return (
+    <button
+      type="button"
+      className="ml-1 font-medium underline"
+      onClick={async () => setPermission(await Notification.requestPermission())}
+    >
+      Avisar neste navegador quando terminar
+    </button>
   );
 }

@@ -10,6 +10,7 @@ import {
 import { NonRetriableError } from "inngest";
 import { inngest } from "../client";
 import { resolveCaller } from "../keys";
+import { notifyFinished } from "../notify";
 import { reserveModelCall } from "../store";
 import { getAdminClient } from "../supabase";
 import { failOpenRuns, loadJob, startJobRun, updateJobRun } from "./on-demand";
@@ -76,6 +77,7 @@ export const writeProduct = inngest.createFunction(
       const content = finishProduct(frame.output, chapters, totalChapters);
       await updateJobRun(admin, runId, { output: content, status: "succeeded", ...tokens });
     });
+    await step.run("notify", () => notifyFinished(admin, { userId, projectId, kind: "product" }));
     return { chapters: chapters.length };
   },
 );

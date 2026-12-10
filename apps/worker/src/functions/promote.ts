@@ -2,6 +2,7 @@ import { PromotionKitSchema, promoterAssets, promoterPlan, runAgent, safetyNotes
 import { NonRetriableError } from "inngest";
 import { inngest } from "../client";
 import { resolveCaller } from "../keys";
+import { notifyFinished } from "../notify";
 import { reserveModelCall } from "../store";
 import { getAdminClient } from "../supabase";
 import { failOpenRuns, loadJob, startJobRun, updateJobRun } from "./on-demand";
@@ -64,6 +65,7 @@ export const promote = inngest.createFunction(
         outputTokens: plan.usage.outputTokens + assets.usage.outputTokens,
       });
     });
+    await step.run("notify", () => notifyFinished(admin, { userId, projectId, kind: "promotion" }));
     return { days: plan.output.calendar.length };
   },
 );

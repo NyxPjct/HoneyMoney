@@ -29,3 +29,7 @@ overrides:
   "tar@>=7.0.0 <7.5.21": "7.5.23"
   # Lint tooling only (ReDoS in glob patterns).
   "@typescript-eslint/typescript-estree>minimatch": "11.0.8"
+  # Security (2026-12-10): minimatch 11.0.0–11.0.7 (inngest > gcp-metadata > ... > glob) and
+  # ws < 8.23.0 (Supabase Realtime client).
+  "minimatch@>=11.0.0 <11.0.8": "11.0.8"
+  "ws@>=8.0.0 <8.23.0": "8.23.0"

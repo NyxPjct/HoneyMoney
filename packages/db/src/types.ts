@@ -27,6 +27,7 @@ export type Database = {
           age_confirmed_at: string | null;
           locale: string;
           role: UserRole;
+          notify_email: boolean;
         } & Timestamps;
         Insert: {
           id: string;
@@ -34,6 +35,7 @@ export type Database = {
           age_confirmed_at?: string | null;
           locale?: string;
           role?: UserRole;
+          notify_email?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -42,6 +44,7 @@ export type Database = {
           age_confirmed_at?: string | null;
           locale?: string;
           role?: UserRole;
+          notify_email?: boolean;
         };
         Relationships: [];
       };
