@@ -81,6 +81,23 @@ export const pagesRouter = router({
     return { ok: true };
   }),
 
+  /** Views and buy-button clicks per headline variant over the last 30 days (no personal data). */
+  stats: protectedProcedure.input(ProjectInput).query(async ({ ctx, input }) => {
+    const page = await loadOwnPage(ctx, input.projectId);
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const { data } = await ctx.supabase
+      .from("page_stats")
+      .select("day, variant, views, clicks")
+      .eq("page_id", page.id)
+      .gte("day", since);
+    const total = { a: { views: 0, clicks: 0 }, b: { views: 0, clicks: 0 } };
+    for (const row of data ?? []) {
+      total[row.variant].views += row.views;
+      total[row.variant].clicks += row.clicks;
+    }
+    return total;
+  }),
+
   publish: protectedProcedure.input(ProjectInput).mutation(async ({ ctx, input }) => {
     const page = await loadOwnPage(ctx, input.projectId);
     const doc = PageDocumentSchema.safeParse(page.blocks);

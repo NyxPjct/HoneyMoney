@@ -537,3 +537,35 @@ describe("producer and promoter agents", () => {
     }
   });
 });
+
+describe("page statistics", () => {
+  it("counts views and clicks per variant for published pages only; owners read their own", async () => {
+    await db.admin.query("begin");
+    try {
+      await db.admin.query("update public.pages set published_at = now(), published_blocks = blocks where id = $1", [alicePage]);
+      const { rows } = await db.admin.query<{ slug: string }>("select slug from public.pages where id = $1", [alicePage]);
+      const slug = rows[0]!.slug;
+      await db.admin.query("set local role service_role");
+      await db.admin.query("select public.record_page_event($1, 'a', 'view')", [slug]);
+      await db.admin.query("select public.record_page_event($1, 'a', 'view')", [slug]);
+      await db.admin.query("select public.record_page_event($1, 'b', 'click')", [slug]);
+      await db.admin.query("select public.record_page_event('nao-existe', 'a', 'view')");
+      await db.admin.query("reset role");
+      const stats = await db.admin.query<{ variant: string; views: number; clicks: number }>(
+        "select variant, views, clicks from public.page_stats where page_id = $1 order by variant",
+        [alicePage],
+      );
+      expect(stats.rows).toEqual([
+        { variant: "a", views: 2, clicks: 0 },
+        { variant: "b", views: 0, clicks: 1 },
+      ]);
+      await db.admin.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: bob, role: "authenticated" })]);
+      await db.admin.query("set local role authenticated");
+      const seen = await db.admin.query("select * from public.page_stats");
+      expect(seen.rowCount).toBe(0);
+      expect(await expectDenied(db.admin, "select public.record_page_event($1, 'a', 'view')", [slug])).toMatch(/permission/);
+    } finally {
+      await db.admin.query("rollback");
+    }
+  });
+});

@@ -213,6 +213,8 @@ export const PageBlockSchema = z.discriminatedUnion("type", [
     highlights: z.array(text(90)).max(4).optional(),
     /** Small reassurance line under the button, e.g. "Acesso imediato · 7 dias de garantia". */
     trustLine: z.string().trim().max(160).optional(),
+    /** Alternative headline for an A/B test: half of the visitors see it. */
+    headlineB: z.string().trim().max(160).optional(),
     /** Draws a product mockup (book cover, spreadsheet on a laptop, course on a phone) next to the headline. */
     mockup: z
       .object({ title: text(100), subtitle: z.string().trim().max(120).optional(), format: z.enum(PRODUCT_FORMATS) })
