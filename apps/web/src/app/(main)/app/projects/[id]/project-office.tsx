@@ -19,6 +19,7 @@ import { PROVIDER_LABELS, STATUS_LABELS } from "@/lib/labels";
 import { publishedUrl } from "@/lib/site";
 import { trpc } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
+import { useFinishNotification } from "@/lib/use-finish-notification";
 import { useProjectRealtime } from "@/lib/use-project-realtime";
 
 type Data = RouterOutputs["projects"]["get"];
@@ -46,6 +47,11 @@ export function ProjectOffice({ id }: { id: string }) {
     },
   );
   useProjectRealtime(id, () => void utils.projects.get.invalidate({ id }));
+  const snapshot = useMemo(
+    () => (query.data ? { projectStatus: query.data.project.status, runs: query.data.runs } : undefined),
+    [query.data],
+  );
+  useFinishNotification(snapshot, query.data?.project.name);
   const [selected, setSelected] = useState<AgentName | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -129,7 +135,10 @@ function ProjectPanel({ data, onSelect }: { data: Data; onSelect: (a: AgentName)
         <h2 className="font-semibold">Projeto</h2>
 
         {generating && !project.awaiting_agent && (
-          <Alert tone="info">Os agentes estão trabalhando. Você pode sair desta tela; o trabalho continua.</Alert>
+          <Alert tone="info">
+            Os agentes estão trabalhando. Você pode sair desta tela; o trabalho continua.
+            <NotifyButton />
+          </Alert>
         )}
 
         {project.awaiting_agent && (
@@ -293,6 +302,13 @@ function AgentPanel({ data, agent, stateLabel, onClose }: { data: Data; agent: A
     },
   });
   const regenerate = trpc.projects.generate.useMutation({ onSuccess: invalidate });
+  const [request, setRequest] = useState("");
+  const refine = trpc.projects.refine.useMutation({
+    onSuccess: () => {
+      setRequest("");
+      invalidate();
+    },
+  });
 
   const deliverable = (run?.edited_output ?? run?.output) as JsonValue | undefined;
   const canEdit = EDITABLE.includes(agent) && run && deliverable && project.status !== "generating";
@@ -330,6 +346,35 @@ function AgentPanel({ data, agent, stateLabel, onClose }: { data: Data; agent: A
           <JsonView value={deliverable} />
         ) : null}
       </div>
+
+      {canRestart && editing === null && (
+        <form
+          className="mt-4 space-y-2 border-t border-stone-200 pt-4 dark:border-stone-800"
+          onSubmit={(e) => {
+            e.preventDefault();
+            refine.mutate({ id: project.id, agent: agent as "researcher" | "strategist" | "copywriter" | "designer", instruction: request });
+          }}
+        >
+          <label htmlFor={`refine-${agent}`} className="text-sm font-medium">
+            Pedir ajuste para {meta.name}
+          </label>
+          <Textarea
+            id={`refine-${agent}`}
+            rows={3}
+            maxLength={500}
+            value={request}
+            onChange={(e) => setRequest(e.target.value)}
+            placeholder="Ex.: deixe a headline mais curta e com tom mais divertido."
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-stone-500">Ela refaz esta entrega, as etapas seguintes são atualizadas e a Sentinela revisa de novo.</span>
+            <Button size="sm" type="submit" disabled={request.trim().length < 3 || refine.isPending}>
+              Pedir ajuste
+            </Button>
+          </div>
+          {refine.error && <Alert tone="error">{refine.error.message}</Alert>}
+        </form>
+      )}
 
       {edit.error && <Alert tone="error" className="mt-3">{edit.error.message}</Alert>}
       {regenerate.error && <Alert tone="error" className="mt-3">{regenerate.error.message}</Alert>}
@@ -443,5 +488,22 @@ function OnDemandCard({ data, latest }: { data: Data; latest: Partial<Record<Age
       </div>
       {error && <Alert tone="error">{error.message}</Alert>}
     </Card>
+  );
+}
+
+/** Asks once for permission to show a browser notification when the agents finish. */
+function NotifyButton() {
+  const [permission, setPermission] = useState<string>(() =>
+    typeof Notification === "undefined" ? "unsupported" : Notification.permission,
+  );
+  if (permission !== "default") return null;
+  return (
+    <button
+      type="button"
+      className="ml-1 font-medium underline"
+      onClick={async () => setPermission(await Notification.requestPermission())}
+    >
+      Avisar neste navegador quando terminar
+    </button>
   );
 }

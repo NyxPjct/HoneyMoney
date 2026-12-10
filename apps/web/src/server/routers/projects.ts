@@ -58,6 +58,7 @@ async function enqueueGeneration(
   ctx: AuthedCtx,
   project: { id: string; status: string; ai_provider: "instance" | "google" | "openai" | "anthropic" },
   startFrom?: (typeof PIPELINE_ORDER)[number],
+  userRequest?: string,
 ) {
   if (project.status === "generating") {
     throw new TRPCError({ code: "CONFLICT", message: "Os agentes já estão trabalhando neste projeto." });
@@ -76,7 +77,7 @@ async function enqueueGeneration(
   if (!claimed?.length) throw new TRPCError({ code: "CONFLICT", message: "Os agentes já estão trabalhando neste projeto." });
 
   try {
-    await sendEvent("project/generation.requested", { projectId: project.id, userId: ctx.user.id, startFrom });
+    await sendEvent("project/generation.requested", { projectId: project.id, userId: ctx.user.id, startFrom, userRequest });
   } catch {
     await admin
       .from("projects")
@@ -196,6 +197,21 @@ export const projectsRouter = router({
         .update({ edited_output: parsed.data as unknown as Json })
         .eq("id", input.runId);
       if (error) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Não foi possível salvar a edição." });
+      return { ok: true };
+    }),
+
+  /** "Pedir ajuste": the agent redoes its deliverable with the creator's request, then the rest of the line and the Sentinel. */
+  refine: protectedProcedure
+    .input(
+      z.object({
+        id: z.uuid(),
+        agent: z.enum(["researcher", "strategist", "copywriter", "designer"]),
+        instruction: z.string().trim().min(3, "Escreva o que você quer mudar.").max(500),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const project = await loadOwnProject(ctx.supabase, input.id);
+      await enqueueGeneration(ctx, project, input.agent, input.instruction);
       return { ok: true };
     }),
 

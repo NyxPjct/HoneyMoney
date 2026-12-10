@@ -10,7 +10,7 @@ export function safeCheckoutUrl(url: string): string | null {
   return /^https:\/\/[^\s<>"']+$/i.test(url) ? url : null;
 }
 
-type Ctx = { doc: PageDocument; preview: boolean; layout: PageLayout };
+type Ctx = { doc: PageDocument; preview: boolean; layout: PageLayout; checkoutHref?: string; variant: "a" | "b" };
 
 // Every colour comes from the CSS variables set by pageTokens(), so one set of classes serves
 // all accents and styles.
@@ -22,7 +22,8 @@ const card =
   "rounded-[var(--hm-radius)] bg-[var(--hm-card)] border-[length:var(--hm-card-bw)] border-[color:var(--hm-card-border)] shadow-[var(--hm-card-shadow)]";
 
 function Cta({ label, ctx, inverted = false, wide = false }: { label: string; ctx: Ctx; inverted?: boolean; wide?: boolean }) {
-  const href = safeCheckoutUrl(ctx.doc.checkoutUrl);
+  // Buttons point at the checkout, or at the counting redirect (/go/…) on published pages.
+  const href = safeCheckoutUrl(ctx.doc.checkoutUrl) ? (ctx.checkoutHref ?? ctx.doc.checkoutUrl) : null;
   const cls = cn(
     "inline-flex min-h-14 items-center justify-center gap-2 rounded-[var(--hm-radius-button)] px-8 py-3 text-center text-base font-bold",
     "transition-[filter,transform] duration-150 hover:brightness-110 active:translate-y-px",
@@ -181,6 +182,7 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
   switch (block.type) {
     case "hero": {
       const centered = ctx.layout.hero === "center";
+      const headline = ctx.variant === "b" && block.headlineB ? block.headlineB : block.headline;
       const eyebrow = block.eyebrow && (
         <p
           className={cn(
@@ -217,7 +219,7 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
           {centered ? (
             <div className="relative mx-auto max-w-4xl text-center">
               {eyebrow}
-              <h1 className={cn(display, "text-[2.6rem] leading-[1.03] text-balance sm:text-6xl lg:text-[4.6rem]")}>{block.headline}</h1>
+              <h1 className={cn(display, "text-[2.6rem] leading-[1.03] text-balance sm:text-6xl lg:text-[4.6rem]")}>{headline}</h1>
               <p className="mx-auto mt-6 max-w-[58ch] text-lg leading-relaxed text-[var(--hm-hero-muted)] sm:text-xl">
                 {block.subheadline}
               </p>
@@ -243,7 +245,7 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
             <div className="relative mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14">
               <div>
                 {eyebrow}
-                <h1 className={cn(display, "text-[2.5rem] leading-[1.04] text-balance sm:text-6xl lg:text-[4.1rem]")}>{block.headline}</h1>
+                <h1 className={cn(display, "text-[2.5rem] leading-[1.04] text-balance sm:text-6xl lg:text-[4.1rem]")}>{headline}</h1>
                 <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-[var(--hm-hero-muted)] sm:text-xl">{block.subheadline}</p>
                 <div className="mt-9 flex flex-col items-start gap-3">
                   <Cta label={block.ctaLabel} ctx={ctx} inverted={onAccent} />
@@ -460,7 +462,17 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
       return (
         <Section alt>
           <div className="mx-auto flex max-w-3xl flex-col gap-6 sm:flex-row sm:items-start sm:gap-10">
-            <Initials name={block.name} />
+            {block.photoUrl ? (
+              <img
+                src={block.photoUrl}
+                alt={block.name || block.title}
+                width={160}
+                height={160}
+                className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-[var(--hm-accent-soft)]"
+              />
+            ) : (
+              <Initials name={block.name} />
+            )}
             <div>
               <H2>{block.title}</H2>
               {block.name && <p className="mt-2 text-lg font-semibold text-[var(--hm-accent-strong)]">{block.name}</p>}
@@ -574,8 +586,22 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
 }
 
 /** Renders a sales page. Text only: user and model content never becomes HTML. */
-export function PageRenderer({ doc, preview = false, className }: { doc: PageDocument; preview?: boolean; className?: string }) {
-  const ctx: Ctx = { doc, preview, layout: pageLayout(doc.theme) };
+export function PageRenderer({
+  doc,
+  preview = false,
+  className,
+  checkoutHref,
+  variant = "a",
+}: {
+  doc: PageDocument;
+  preview?: boolean;
+  className?: string;
+  /** Same-site URL the buttons use instead of the raw checkout link (it must redirect to it). */
+  checkoutHref?: string;
+  /** Headline variant shown to this visitor (A/B test). */
+  variant?: "a" | "b";
+}) {
+  const ctx: Ctx = { doc, preview, layout: pageLayout(doc.theme), checkoutHref, variant };
   const hero = doc.blocks.find((b) => b.type === "hero");
   const price = doc.blocks.find((b) => b.type === "price");
   const stickyLabel = price?.type === "price" ? price.ctaLabel : hero?.type === "hero" ? hero.ctaLabel : null;

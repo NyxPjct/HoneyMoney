@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const deleted: string[] = [];
+const removedFiles: string[] = [];
 let passwordOk = true;
 const signIn = vi.fn(async ({ password }: { email: string; password: string }) =>
   passwordOk && password === "senha-certa"
@@ -9,7 +10,15 @@ const signIn = vi.fn(async ({ password }: { email: string; password: string }) =
 );
 
 vi.mock("@/lib/supabase/server", () => ({
-  createSupabaseAdminClient: () => ({ auth: { admin: { deleteUser: async (id: string) => (deleted.push(id), { error: null }) } } }),
+  createSupabaseAdminClient: () => ({
+    auth: { admin: { deleteUser: async (id: string) => (deleted.push(id), { error: null }) } },
+    storage: {
+      from: () => ({
+        list: async () => ({ data: [{ name: "a.webp" }] }),
+        remove: async (paths: string[]) => (removedFiles.push(...paths), { error: null }),
+      }),
+    },
+  }),
   createSupabaseServerClient: vi.fn(),
   createSupabaseAnonClient: () => ({ auth: { signInWithPassword: signIn } }),
 }));
@@ -38,6 +47,8 @@ describe("account deletion", () => {
     await expect(c.account.delete({ confirm: "EXCLUIR", password: "senha-certa" })).resolves.toEqual({ ok: true });
     expect(signIn).toHaveBeenLastCalledWith({ email: USER.email, password: "senha-certa" });
     expect(deleted).toEqual([USER.id]);
+    // Uploaded page images are removed too (they live outside the database cascade).
+    expect(removedFiles).toContain(`${USER.id}/a.webp`);
   });
 
   it("does not ask a password from accounts that only sign in with Google", async () => {

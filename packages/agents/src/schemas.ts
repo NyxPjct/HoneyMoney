@@ -201,6 +201,10 @@ export const PAGE_STYLES = ["clean", "bold", "elegant", "dark", "vibrant", "mini
 /** Heading typefaces. */
 export const PAGE_FONTS = ["modern", "editorial", "friendly", "elegant", "classic", "impact", "tech", "clean", "geometric"] as const;
 
+/** Public URL of an image stored by the app: <supabase>/storage/v1/object/public/page-assets/<user>/<id>.webp */
+export const PAGE_ASSET_URL =
+  /^https:\/\/[a-z0-9.-]+(?::\d+)?\/storage\/v1\/object\/public\/page-assets\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/;
+
 const listItem = z.object({ title: text(120), description: text(400) });
 
 export const PageBlockSchema = z.discriminatedUnion("type", [
@@ -213,6 +217,8 @@ export const PageBlockSchema = z.discriminatedUnion("type", [
     highlights: z.array(text(90)).max(4).optional(),
     /** Small reassurance line under the button, e.g. "Acesso imediato · 7 dias de garantia". */
     trustLine: z.string().trim().max(160).optional(),
+    /** Alternative headline for an A/B test: half of the visitors see it. */
+    headlineB: z.string().trim().max(160).optional(),
     /** Draws a product mockup (book cover, spreadsheet on a laptop, course on a phone) next to the headline. */
     mockup: z
       .object({ title: text(100), subtitle: z.string().trim().max(120).optional(), format: z.enum(PRODUCT_FORMATS) })
@@ -258,6 +264,8 @@ export const PageBlockSchema = z.discriminatedUnion("type", [
     title: text(120),
     name: z.string().trim().max(80),
     text: text(1200),
+    /** Uploaded through the app only (re-encoded WebP in the page-assets bucket). */
+    photoUrl: z.string().regex(PAGE_ASSET_URL).optional(),
   }),
   z.object({ type: z.literal("highlight"), text: text(280) }),
   z.object({

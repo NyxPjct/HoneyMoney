@@ -164,6 +164,15 @@ describe("offer creation flow", () => {
     expect(mem.projectUpdates.at(-1)).toEqual({ status: "draft" });
   });
 
+  it("applies a creator's change request (Pedir ajuste) to the restarted agent only", async () => {
+    const mem = memoryStore({ researcher: audience, strategist: offer, copywriter: copy, designer: page });
+    const call = fakeModel(happyResponses());
+    await runOfferPipeline({ briefing, call, store: mem.store, runtime: plainRuntime(), startFrom: "copywriter", userRequest: "Headline mais curta" });
+    expect(call.calls[0]!.prompt).toContain('<data name="user_request">\nHeadline mais curta');
+    expect(call.calls[0]!.prompt).toContain('<data name="previous_deliverable">');
+    expect(call.calls[1]!.prompt).not.toContain("user_request");
+  });
+
   it("re-runs from a later step using the user's edited deliverables", async () => {
     const edited = { ...offer, productName: "Nome editado pelo usuário" };
     const mem = memoryStore({ researcher: audience, strategist: edited });

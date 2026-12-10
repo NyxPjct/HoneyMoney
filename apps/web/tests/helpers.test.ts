@@ -63,3 +63,17 @@ describe("keepalive cron", async () => {
     delete process.env.CRON_SECRET;
   });
 });
+
+describe("finish notifications", async () => {
+  const { finishedMessages } = await import("@/lib/use-finish-notification");
+  it("announces the end of a generation and of the on-demand agents, once", () => {
+    const run = (status: string) => ({ id: "r1", agent: "producer", status });
+    expect(finishedMessages({ projectStatus: "generating", runs: [] }, { projectStatus: "review", runs: [] })).toEqual([
+      "Os agentes terminaram a sua oferta.",
+    ]);
+    expect(finishedMessages({ projectStatus: "review", runs: [run("running")] }, { projectStatus: "review", runs: [run("succeeded")] })).toEqual([
+      "A Produtora terminou de escrever o produto.",
+    ]);
+    expect(finishedMessages({ projectStatus: "review", runs: [run("succeeded")] }, { projectStatus: "review", runs: [run("succeeded")] })).toEqual([]);
+  });
+});

@@ -2,6 +2,7 @@ import { BriefingSchema, CatalogReferenceSchema, runOfferPipeline, safeErrorMess
 import { NonRetriableError } from "inngest";
 import { inngest } from "../client";
 import { resolveCaller } from "../keys";
+import { notifyFinished } from "../notify";
 import { readLimits } from "../limits";
 import { createSupabaseStore } from "../store";
 import { getAdminClient } from "../supabase";
@@ -38,7 +39,7 @@ export const generateOffer = inngest.createFunction(
   { event: "project/generation.requested" },
   async ({ event, step }) => {
     const admin = getAdminClient();
-    const { projectId, userId, startFrom } = event.data;
+    const { projectId, userId, startFrom, userRequest } = event.data;
 
     const project = await step.run("load-project", async () => {
       const { data, error } = await admin
@@ -88,13 +89,14 @@ export const generateOffer = inngest.createFunction(
     const caller = await resolveCaller(admin, { user_id: userId, ai_provider: project.ai_provider });
     const store = createSupabaseStore(admin, { id: projectId, user_id: userId }, caller.keySource);
 
-    return runOfferPipeline({
+    const outcome = await runOfferPipeline({
       briefing: briefing.data,
       reference: project.reference ?? undefined,
       call: caller.call,
       secrets: caller.secrets,
       store,
       startFrom,
+      userRequest: startFrom ? userRequest?.slice(0, 500) : undefined,
       reviewEachStep: project.review_each_step,
       runtime: {
         step: <T>(id: string, fn: () => Promise<T>) => step.run(id, fn) as unknown as Promise<T>,
@@ -108,5 +110,9 @@ export const generateOffer = inngest.createFunction(
         },
       },
     });
+    if (outcome.status === "completed") {
+      await step.run("notify", () => notifyFinished(admin, { userId, projectId, kind: "offer" }));
+    }
+    return outcome;
   },
 );

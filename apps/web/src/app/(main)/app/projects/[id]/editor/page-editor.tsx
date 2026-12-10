@@ -10,6 +10,8 @@ import { JsonField, type JsonValue } from "@/components/json-form";
 import { SentinelReportView } from "@/components/sentinel-report";
 import { trpc } from "@/lib/trpc/client";
 import { BLOCK_LABELS, newBlock } from "./block-templates";
+import { PhotoCard } from "./photo-card";
+import { StatsCard } from "./stats-card";
 import { ThemePicker } from "./theme-picker";
 
 export function PageEditor({ projectId }: { projectId: string }) {
@@ -183,6 +185,10 @@ export function PageEditor({ projectId }: { projectId: string }) {
               </a>
             )}
           </Card>
+
+          <StatsCard projectId={projectId} doc={doc} published={Boolean(page.published_at)} onChange={update} />
+
+          <PhotoCard doc={doc} onChange={update} />
 
           {report.success && (
             <Card className="p-5">

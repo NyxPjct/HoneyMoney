@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { PAGE_ASSETS_BUCKET } from "@/lib/page-assets";
 import { createSupabaseAdminClient, createSupabaseAnonClient } from "@/lib/supabase/server";
 import { protectedProcedure, router } from "../trpc";
 
@@ -54,6 +55,10 @@ export const accountRouter = router({
           throw new TRPCError({ code: "UNAUTHORIZED", message: "Senha incorreta." });
         }
       }
+      // Uploaded page images live in Storage, outside the database cascade.
+      const storage = createSupabaseAdminClient().storage.from(PAGE_ASSETS_BUCKET);
+      const { data: files } = await storage.list(ctx.user.id, { limit: 1000 });
+      if (files?.length) await storage.remove(files.map((f) => `${ctx.user.id}/${f.name}`));
       const { error } = await createSupabaseAdminClient().auth.admin.deleteUser(ctx.user.id);
       if (error) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Não foi possível excluir a conta." });
       await ctx.supabase.auth.signOut();

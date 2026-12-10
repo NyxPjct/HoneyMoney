@@ -59,6 +59,8 @@ export type PipelineOptions = {
   runtime: PipelineRuntime;
   /** Re-run from this agent, reusing (possibly edited) earlier deliverables. */
   startFrom?: PipelineAgent;
+  /** A change the creator asked for, applied by the `startFrom` agent to its previous deliverable. */
+  userRequest?: string;
   reviewEachStep?: boolean;
   /** Secrets to scrub from any error message that gets stored. */
   secrets?: string[];
@@ -177,7 +179,11 @@ export async function runOfferPipeline(options: PipelineOptions): Promise<Pipeli
 
   for (let i = startIndex; i < PIPELINE_ORDER.length; i++) {
     const agent = PIPELINE_ORDER[i]!;
-    const output = await execute(agent, buildAgentInput(agent, ctx, d), 1);
+    const userRevision: RevisionNotes | undefined =
+      i === startIndex && options.startFrom && options.userRequest && agent !== "manager"
+        ? { issues: [], userRequest: options.userRequest, previous: (d as Record<string, unknown>)[agent] }
+        : undefined;
+    const output = await execute(agent, buildAgentInput(agent, ctx, d, userRevision), 1);
 
     if (agent === "manager") {
       const m = output as ManagerOutput;

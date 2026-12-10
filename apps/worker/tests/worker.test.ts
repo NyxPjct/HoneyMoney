@@ -216,3 +216,23 @@ describe("usage limits in the worker", () => {
     expect(inserted).toHaveLength(0);
   });
 });
+
+describe("finished e-mails", async () => {
+  const { finishedEmail, headerSafe, notifyFinished } = await import("../src/notify");
+
+  it("links to the right page and keeps header values on one line", () => {
+    const mail = finishedEmail("product", "Rotina\r\nBcc: x@y.com", "p1", "https://app.example.com/");
+    expect(mail.subject).toBe("Seu produto está escrito: Rotina Bcc: x@y.com");
+    expect(mail.subject).not.toMatch(/[\r\n]/);
+    expect(mail.text).toContain("https://app.example.com/app/projects/p1/produto");
+    expect(headerSafe("a\u0000b")).toBe("a b");
+  });
+
+  it("does nothing without SMTP and never throws", async () => {
+    const admin = {} as never;
+    await expect(notifyFinished(admin, { userId: "u", projectId: "p", kind: "offer" }, {})).resolves.toBe("skipped");
+    await expect(
+      notifyFinished({ from: () => { throw new Error("db down"); } } as never, { userId: "u", projectId: "p", kind: "offer" }, { SMTP_URL: "smtp://x" }),
+    ).resolves.toBe("failed");
+  });
+});

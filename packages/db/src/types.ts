@@ -27,6 +27,7 @@ export type Database = {
           age_confirmed_at: string | null;
           locale: string;
           role: UserRole;
+          notify_email: boolean;
         } & Timestamps;
         Insert: {
           id: string;
@@ -34,6 +35,7 @@ export type Database = {
           age_confirmed_at?: string | null;
           locale?: string;
           role?: UserRole;
+          notify_email?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -42,6 +44,7 @@ export type Database = {
           age_confirmed_at?: string | null;
           locale?: string;
           role?: UserRole;
+          notify_email?: boolean;
         };
         Relationships: [];
       };
@@ -193,6 +196,12 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["agent_runs"]["Insert"]>;
         Relationships: [];
       };
+      page_stats: {
+        Row: { page_id: string; user_id: string; day: string; variant: "a" | "b"; views: number; clicks: number };
+        Insert: { page_id: string; user_id: string; day: string; variant?: "a" | "b"; views?: number; clicks?: number };
+        Update: { page_id?: string; user_id?: string; day?: string; variant?: "a" | "b"; views?: number; clicks?: number };
+        Relationships: [];
+      };
       usage_events: {
         Row: { id: number; user_id: string; key_source: "user" | "instance"; created_at: string };
         Insert: { id?: never; user_id: string; key_source: "user" | "instance"; created_at?: string };
@@ -252,6 +261,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      record_page_event: { Args: { p_slug: string; p_variant: string; p_kind: string }; Returns: undefined };
       consume_agent_run: {
         Args: { p_user_id: string; p_key_source: string; p_hourly_limit: number; p_instance_daily_limit: number };
         Returns: boolean;

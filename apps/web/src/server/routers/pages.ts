@@ -3,6 +3,7 @@ import type { Database, Json } from "@honeymoney/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { ownAssetPrefix } from "@/lib/page-assets";
 import { publishedUrl } from "@/lib/site";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { assertCanGenerate, loadOwnProject } from "../guards";
@@ -53,6 +54,12 @@ export const pagesRouter = router({
   save: protectedProcedure
     .input(ProjectInput.extend({ doc: PageDocumentSchema }))
     .mutation(async ({ ctx, input }) => {
+      const prefix = ownAssetPrefix(ctx.user.id);
+      for (const block of input.doc.blocks) {
+        if (block.type === "author" && block.photoUrl && !block.photoUrl.startsWith(prefix)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Use uma foto enviada pelo próprio HoneyMoney." });
+        }
+      }
       const { error } = await ctx.supabase
         .from("pages")
         .update({ blocks: input.doc as unknown as Json })
@@ -79,6 +86,23 @@ export const pagesRouter = router({
     await assertCanGenerate(ctx.supabase, ctx.user.id, project.ai_provider);
     await sendEvent("page/review.requested", { projectId: input.projectId, userId: ctx.user.id });
     return { ok: true };
+  }),
+
+  /** Views and buy-button clicks per headline variant over the last 30 days (no personal data). */
+  stats: protectedProcedure.input(ProjectInput).query(async ({ ctx, input }) => {
+    const page = await loadOwnPage(ctx, input.projectId);
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const { data } = await ctx.supabase
+      .from("page_stats")
+      .select("day, variant, views, clicks")
+      .eq("page_id", page.id)
+      .gte("day", since);
+    const total = { a: { views: 0, clicks: 0 }, b: { views: 0, clicks: 0 } };
+    for (const row of data ?? []) {
+      total[row.variant].views += row.views;
+      total[row.variant].clicks += row.clicks;
+    }
+    return total;
   }),
 
   publish: protectedProcedure.input(ProjectInput).mutation(async ({ ctx, input }) => {
