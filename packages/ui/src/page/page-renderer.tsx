@@ -462,7 +462,17 @@ export function renderBlock(block: PageBlock, ctx: Ctx) {
       return (
         <Section alt>
           <div className="mx-auto flex max-w-3xl flex-col gap-6 sm:flex-row sm:items-start sm:gap-10">
-            <Initials name={block.name} />
+            {block.photoUrl ? (
+              <img
+                src={block.photoUrl}
+                alt={block.name || block.title}
+                width={160}
+                height={160}
+                className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-[var(--hm-accent-soft)]"
+              />
+            ) : (
+              <Initials name={block.name} />
+            )}
             <div>
               <H2>{block.title}</H2>
               {block.name && <p className="mt-2 text-lg font-semibold text-[var(--hm-accent-strong)]">{block.name}</p>}

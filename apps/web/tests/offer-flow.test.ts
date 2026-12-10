@@ -160,6 +160,20 @@ describe("AI keys API", () => {
 });
 
 describe("publishing", () => {
+  it("only accepts page photos uploaded by the same user", async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://abc.supabase.co";
+    const { caller } = callerWith(() => ({}));
+    const other = "https://abc.supabase.co/storage/v1/object/public/page-assets/99999999-9999-4999-8999-999999999999/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp";
+    const doc = {
+      theme: { accent: "amber", style: "clean" },
+      checkoutUrl: "",
+      blocks: [{ type: "author", title: "Quem criou", name: "", text: "História", photoUrl: other }],
+    } as const;
+    await expect(caller.pages.save({ projectId: PROJECT_ID, doc: doc as never })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    const own = other.replace("99999999-9999-4999-8999-999999999999", USER.id);
+    await expect(caller.pages.save({ projectId: PROJECT_ID, doc: { ...doc, blocks: [{ ...doc.blocks[0], photoUrl: own }] } as never })).resolves.toEqual({ ok: true });
+  });
+
   const page = (blocks: unknown, approved: boolean) => ({
     id: "p1",
     slug: "planilha",

@@ -3,6 +3,7 @@ import type { Database, Json } from "@honeymoney/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { ownAssetPrefix } from "@/lib/page-assets";
 import { publishedUrl } from "@/lib/site";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { assertCanGenerate, loadOwnProject } from "../guards";
@@ -53,6 +54,12 @@ export const pagesRouter = router({
   save: protectedProcedure
     .input(ProjectInput.extend({ doc: PageDocumentSchema }))
     .mutation(async ({ ctx, input }) => {
+      const prefix = ownAssetPrefix(ctx.user.id);
+      for (const block of input.doc.blocks) {
+        if (block.type === "author" && block.photoUrl && !block.photoUrl.startsWith(prefix)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Use uma foto enviada pelo próprio HoneyMoney." });
+        }
+      }
       const { error } = await ctx.supabase
         .from("pages")
         .update({ blocks: input.doc as unknown as Json })

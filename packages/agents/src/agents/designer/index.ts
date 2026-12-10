@@ -49,6 +49,9 @@ export function polishPage(doc: PageDocument, copy: Copy, offer: OfferSkeleton, 
             : [...offer.modules.map((m) => m.title), ...offer.bonuses.map((b) => `${BONUS_LABEL[language]}: ${b.title}`)].slice(0, 12),
           note: block.note || sp.ctaMicrocopy || "",
         };
+      case "author":
+        // Photos only come from the creator's uploads, never from the model.
+        return { ...block, photoUrl: undefined };
       case "guarantee":
         return { ...block, days: block.days ?? guaranteeDays(`${offer.guarantee} ${block.title} ${block.text}`) };
       default:
