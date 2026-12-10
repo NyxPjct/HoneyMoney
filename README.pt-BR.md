@@ -28,6 +28,8 @@ Para iniciantes que querem vender um produto digital próprio (e-book, curso, pl
    | Copywriter | Escreve headline, página de vendas, e-mails e anúncios | Copy completa |
    | Designer | Monta a página em blocos | Página de vendas |
    | Sentinela | Revisa tudo: promessas de renda, alegações de saúde, resultado garantido, preço, português, texto copiado | Aprovação ou lista de ajustes |
+   | Produtora | Escreve o produto em si: capítulos, passos práticos e tabelas | Produto em PDF profissional |
+   | Divulgadora | Planeja a divulgação gratuita: calendário de 30 dias, carrosséis, respostas para objeções, mensagens | Kit de divulgação com imagens prontas |
 
 3. **A Sentinela revisa.** Se algo estiver errado, volta só para o agente responsável, com a lista de ajustes.
 4. **Você edita e publica.** Edite qualquer entrega, cole o link do seu checkout e publique a página num subdomínio.
@@ -83,7 +85,8 @@ Chaves de IA no Supabase Vault (só o servidor descriptografa, nunca vão ao nav
 ## Roadmap
 
 - **Fase 1 · MVP** (v0.1.0): conta e chave de IA, oferta do zero, 6 agentes e Sentinela, página publicada, escritório 2D, apps PWA, desktop e Android.
-- **Fase 2 · Catálogo:** catálogo de referência com fontes verificadas, painel de admin, criativos, e-book e PDF.
+- **Fase 1.5 · Produto e lançamento** (v0.2.0): Produtora e Divulgadora, produto em PDF, carrosséis e imagens de anúncio, 9 modelos de página, resultados e teste A/B, pedidos de ajuste e avisos.
+- **Fase 2 · Catálogo:** catálogo de referência com fontes verificadas e painel de admin.
 - **Fase 3 · Comunidade:** Cérebro, vitrine da comunidade, domínio próprio, quiz e captura de leads, escritório 3D.
 
 ## Contribuir

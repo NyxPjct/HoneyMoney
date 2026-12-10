@@ -31,6 +31,8 @@ HoneyMoney is for beginners who want to sell a digital product of their own (e-b
    | Copywriter | Writes headline, sales page, e-mails and ads | Full copy |
    | Designer | Assembles the sales page in blocks | Sales page |
    | Sentinel (Sentinela) | Reviews everything: income or health claims, guaranteed results, price coherence, language, copied text | Approval or list of fixes |
+   | Producer (Produtora) | Writes the product itself: chapters, practical steps and tables | Product as a professional PDF |
+   | Promoter (Divulgadora) | Plans free promotion: 30-day calendar, carousels, objection replies, DM scripts | Promotion kit with ready images |
 
 3. **The Sentinel reviews.** If something is wrong, the work goes back only to the agent responsible for it, with the list of fixes.
 4. **You edit and publish.** Edit any deliverable, paste your checkout link and publish the page on its own subdomain.
@@ -159,7 +161,8 @@ The database tests (`packages/db`) run every migration against a plain PostgreSQ
 | Phase | Scope | Status |
 | --- | --- | --- |
 | **1 · MVP** | Account and AI key; offer from scratch; 6 agents and Sentinel; published page; 2D office; PWA, desktop and Android apps | ✅ v0.1.0 |
-| 2 · Catalog | Curated reference catalog with verified sources; admin panel; ad creatives; e-book and PDF | planned |
+| **1.5 · Product and launch** | Producer and Promoter agents; product PDF; carousels and ad images; 9 page templates; page results and A/B test; change requests; notifications | ✅ v0.2.0 |
+| 2 · Catalog | Curated reference catalog with verified sources; admin panel | planned |
 | 3 · Community | "Brain" graph; community showcase; custom domains; quiz and lead capture; 3D office | planned |
 
 ## Contributing

@@ -18,7 +18,7 @@ Usa tu propia clave de IA. Sin suscripciones, sin moneda interna, sin promesas d
 Para principiantes que quieren vender un producto digital propio (e-book, curso, planilla, plantilla, mentoría) sin pagar una suscripción cara para empezar.
 
 1. **Un briefing corto:** lo que sabes, a quién quieres ayudar, el formato y el precio que imaginas.
-2. **Los agentes trabajan en secuencia:** Gerente (coordina y pregunta cuando falta información), Investigadora (público, dolores y objeciones), Estratega (promesa, formato, precio y estructura), Copywriter (página, e-mails y anuncios), Diseñador (página en bloques) y Centinela (revisa promesas de ingresos, afirmaciones de salud, resultados garantizados, precio, idioma y texto copiado).
+2. **Los agentes trabajan en secuencia:** Gerente (coordina y pregunta cuando falta información), Investigadora (público, dolores y objeciones), Estratega (promesa, formato, precio y estructura), Copywriter (página, e-mails y anuncios), Diseñador (página en bloques) y Centinela (revisa promesas de ingresos, afirmaciones de salud, resultados garantizados, precio, idioma y texto copiado). Después, a pedido: Productora (escribe el producto y lo entrega en PDF) y Divulgadora (calendario de 30 días, carruseles e imágenes, respuestas a objeciones).
 3. **La Centinela revisa.** Si algo está mal, vuelve solo al agente responsable, con la lista de ajustes.
 4. **Tú editas y publicas** la página en su propio subdominio, con tu enlace de pago.
 
