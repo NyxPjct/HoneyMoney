@@ -8,7 +8,19 @@
   "crons": [
     {
       "path": "/api/cron/keepalive",
+      "schedule": "17 3 * * *"
+    },
+    {
+      "path": "/api/cron/keepalive",
       "schedule": "17 9 * * *"
+    },
+    {
+      "path": "/api/cron/keepalive",
+      "schedule": "17 15 * * *"
+    },
+    {
+      "path": "/api/cron/keepalive",
+      "schedule": "17 21 * * *"
     }
   ]
 }
